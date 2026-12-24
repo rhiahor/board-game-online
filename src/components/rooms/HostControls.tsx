@@ -16,6 +16,7 @@ interface Props {
 export default function HostControls({ room, players, playerId, finished }: Props) {
   const [expired, setExpired] = useState(false);
   const [dialog, setDialog] = useState<'transfer' | 'games' | null>(null);
+  const [target, setTarget] = useState<Player>();
   const [busy, setBusy] = useState(false);
   const [disconnected, setDisconnected] = useState(false);
   const [error, setError] = useState('');
@@ -68,14 +69,16 @@ export default function HostControls({ room, players, playerId, finished }: Prop
         : <p className="text-small text-fg-muted">ยังไม่มีเกมอื่นให้เปลี่ยน</p>}
     </>}
     {!host && finished && <p role="status">รอหัวห้องเลือกเกมต่อไป</p>}
-    {host && players.length > 1 && <Button variant="ghost" disabled={busy} onClick={() => setDialog('transfer')}>โอนสิทธิ์หัวห้อง</Button>}
+    {host && players.length > 1 && <Button variant="ghost" disabled={busy} onClick={() => { setTarget(undefined); setDialog('transfer'); }}>โอนสิทธิ์หัวห้อง</Button>}
     {!host && expired && <Button variant="outline" loading={busy} onClick={() => handoff(playerId)}>หัวห้องไม่ตอบสนอง · รับช่วงต่อ</Button>}
     <Modal open={!!dialog} title={dialog === 'transfer' ? 'เลือกหัวห้องคนใหม่' : 'เปลี่ยนเกมในห้องเดิม'} onClose={() => setDialog(null)}>
       <div className="space-y-3">
-        {dialog === 'transfer' ? players.filter(p => p.id !== playerId).map(p =>
-          <Button key={p.id} fullWidth disabled={busy} onClick={() => {
-            if (confirm('โอนสิทธิ์หัวห้องให้ ' + p.name + ' ใช่ไหม?')) void handoff(p.id);
-          }}>{p.name}</Button>
+        {dialog === 'transfer' && target ? <>
+          <p>โอนสิทธิ์ให้ {target.name} ดูแลห้องแทนคุณใช่ไหม?</p>
+          <Button fullWidth variant="outline" disabled={busy} onClick={() => setTarget(undefined)}>ย้อนกลับ</Button>
+          <Button fullWidth loading={busy} onClick={() => handoff(target.id)}>ยืนยันการโอน</Button>
+        </> : dialog === 'transfer' ? players.filter(p => p.id !== playerId).map(p =>
+          <Button key={p.id} fullWidth disabled={busy} onClick={() => setTarget(p)}>{p.name}</Button>
         ) : alternatives.map(g =>
           <Button key={g.id} fullWidth disabled={busy || g.maxPlayer < players.length} onClick={() => replay(g.id)}>{g.name} · {g.minPlayer}–{g.maxPlayer} คน</Button>
         )}

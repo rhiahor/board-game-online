@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { LuArrowLeft } from "react-icons/lu";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { SettingsButton } from "@/components/mobile/MobileTools";
 import { cn } from "@/lib/utils/cn";
 import { Button } from "./Button";
 
@@ -40,7 +40,7 @@ export function PageShell({ children, backHref, backLabel = "กลับ", bran
         )}
         <div className="flex items-center gap-2">
           {actions}
-          <ThemeToggle />
+          <SettingsButton />
         </div>
       </header>
       <main

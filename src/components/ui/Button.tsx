@@ -16,7 +16,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "h-9 gap-1.5 px-3 text-small",
+  sm: "h-11 gap-1.5 px-3 text-small sm:h-9",
   md: "h-11 gap-2 px-5 text-body",
   lg: "h-14 gap-2.5 px-7 text-h3",
 };

@@ -1,3 +1,4 @@
+import { notify } from "@/components/ui/Notices";
 import { useState } from 'react';
 import { deleteGameLogs, updateGameLogAnswer } from '@/lib/firebase/ito';
 import { collection, getDocs, query, where } from 'firebase/firestore';
@@ -31,10 +32,10 @@ export function useLogActions(refresh: () => void) {
         refresh();
         setDeleteConfirm(null);
       } else {
-        alert('เกิดข้อผิดพลาดในการลบ log');
+        notify('เกิดข้อผิดพลาดในการลบ log');
       }
     } catch {
-      alert('เกิดข้อผิดพลาดในการลบ log');
+      notify('เกิดข้อผิดพลาดในการลบ log');
     } finally {
       setIsDeleting(false);
     }
@@ -51,10 +52,10 @@ export function useLogActions(refresh: () => void) {
         setEditingLog(null);
         setEditedAnswer("");
       } else {
-        alert('เกิดข้อผิดพลาดในการแก้ไขคำตอบ');
+        notify('แก้ไขคำใบ้ไม่ได้ ลองอีกครั้งก่อนเริ่มโหวต');
       }
     } catch {
-      alert('เกิดข้อผิดพลาดในการแก้ไขคำตอบ');
+      notify('เกิดข้อผิดพลาดในการแก้ไขคำตอบ');
     } finally {
       setIsUpdating(false);
     }
@@ -67,7 +68,7 @@ export function useLogActions(refresh: () => void) {
       const testLogIds = tests.docs.map(row => row.id);
       if (!testLogIds.length || testLogIds.length !== expected) {
         refresh();
-        alert("จำนวน Log ทดสอบเปลี่ยนไป กรุณาตรวจสอบอีกครั้ง");
+        notify("จำนวน Log ทดสอบเปลี่ยนไป กรุณาตรวจสอบอีกครั้ง");
         setShowDeleteTestConfirm(false);
         return;
       }
@@ -75,12 +76,12 @@ export function useLogActions(refresh: () => void) {
       if (success) {
         refresh();
         setShowDeleteTestConfirm(false);
-        alert(`ลบ log ทดสอบสำเร็จ ${testLogIds.length} รายการ`);
+        notify(`ลบ log ทดสอบสำเร็จ ${testLogIds.length} รายการ`, true);
       } else {
-        alert('เกิดข้อผิดพลาดในการลบ log ทดสอบ');
+        notify('เกิดข้อผิดพลาดในการลบ log ทดสอบ');
       }
     } catch {
-      alert('เกิดข้อผิดพลาดในการลบ log ทดสอบ');
+      notify('เกิดข้อผิดพลาดในการลบ log ทดสอบ');
     } finally {
       setIsDeletingTest(false);
     }

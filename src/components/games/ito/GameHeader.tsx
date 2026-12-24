@@ -178,7 +178,7 @@ export default function GameHeader({
         aria-hidden={!showCompact}
         inert={!showCompact}
         className={cn(
-          "fixed inset-x-0 top-0 z-30 border-b-2 border-ink bg-surface text-fg shadow-[0_4px_0_0_rgb(var(--color-ink))]",
+          "fixed inset-x-0 top-0 z-30 pt-[env(safe-area-inset-top)] border-b-2 border-ink bg-surface text-fg shadow-[0_4px_0_0_rgb(var(--color-ink))]",
           "transition-transform duration-300 ease-out will-change-transform motion-reduce:transition-none",
           showCompact ? "translate-y-0" : "-translate-y-[calc(100%+8px)]",
         )}

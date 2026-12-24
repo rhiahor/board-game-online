@@ -6,6 +6,7 @@
 
 "use client";
 
+import { ask, notify } from "@/components/ui/Notices";
 import { use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LuChevronDown, LuGamepad2, LuHouse } from "react-icons/lu";
@@ -26,7 +27,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 import { getPlayerColor } from "@/lib/theme/playerColors";
-import { ThemeToggle } from "@/components/theme";
+import { SettingsButton } from "@/components/mobile/MobileTools";
 import { ITO_GAME_ID } from "@/constants/ito";
 import { formatRoomCode } from "@/lib/utils/roomCode";
 import { clearRoomPlayerId, getRoomPlayerId } from "@/lib/utils/playerSession";
@@ -90,7 +91,7 @@ export default function GamePage({ params }: GamePageProps) {
 
       if (!playerExists && players.length > 0) {
         console.log("⚠️ Player not found in room");
-        alert("คุณไม่อยู่ในห้องนี้แล้ว");
+        notify("คุณไม่อยู่ในห้องนี้แล้ว");
         clearRoomPlayerId(roomId);
         router.push("/");
       }
@@ -104,7 +105,7 @@ export default function GamePage({ params }: GamePageProps) {
   if (roomLoading || playersLoading) {
     return (
       <div className="flex min-h-screen items-center justify-center text-fg">
-        <Spinner size="lg" />
+        <Spinner size="lg" /><span className="ml-3">กำลังเชื่อมต่อเกม…</span>
       </div>
     );
   }
@@ -140,7 +141,10 @@ export default function GamePage({ params }: GamePageProps) {
             variant="outline"
             size="sm"
             aria-label="กลับหน้าหลัก"
-            onClick={e => { if (!confirm("กลับหน้าหลักไหม? คุณกลับเข้าเกมนี้ได้จากเครื่องเดิม")) e.preventDefault(); }}
+            onClick={async e => {
+              e.preventDefault();
+              if (await ask("คุณกลับเข้าเกมได้จากเครื่องเดิม", "กลับหน้าหลัก")) router.push("/");
+            }}
             icon={<LuHouse aria-hidden />}
             className="shrink-0"
           />
@@ -221,7 +225,7 @@ export default function GamePage({ params }: GamePageProps) {
             </Card>
           </details>
 
-          <ThemeToggle className="shrink-0" />
+          <SettingsButton className="shrink-0" />
         </header>
 
         {/* Game Content */}

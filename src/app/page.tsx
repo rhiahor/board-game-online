@@ -7,7 +7,7 @@ import HomeEntry from "@/components/rooms/HomeEntry";
 import AgeModal from "@/components/AgeModal";
 import dynamic from "next/dynamic";
 import { Button, buttonClasses } from "@/components/ui";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { SettingsButton } from "@/components/mobile/MobileTools";
 import { cn } from "@/lib/utils/cn";
 import styles from "./home.module.css";
 
@@ -30,7 +30,7 @@ export default function Home() {
           <span className={styles.brandIcon}><FaGamepad aria-hidden /></span>
           บอร์ดเกม<span className={styles.brandTag}>PLAY TOGETHER</span>
         </Link>
-        <ThemeToggle />
+        <SettingsButton />
       </header>
 
       <main className={styles.main}>

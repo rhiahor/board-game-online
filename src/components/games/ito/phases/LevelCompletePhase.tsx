@@ -5,6 +5,7 @@
 
 "use client";
 
+import { notify } from "@/components/ui/Notices";
 import { markPlayerReady } from "@/lib/firebase/ito";
 import { LuCheck, LuPartyPopper, LuX } from "react-icons/lu";
 import { Badge, Button, Card, Heading, Hearts, Text } from "@/components/ui";
@@ -75,7 +76,7 @@ export default function LevelCompletePhase({
     const success = await markPlayerReady(sessionId, playerId, playerName);
 
     if (!success) {
-      alert("เกิดข้อผิดพลาดในการยืนยัน");
+      notify("ยืนยันไม่ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง");
     }
     setSubmitting(false);
   };

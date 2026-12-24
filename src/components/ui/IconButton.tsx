@@ -3,7 +3,7 @@ import { cn } from "@/lib/utils/cn";
 import { buttonClasses, type ButtonSize, type ButtonVariant } from "./Button";
 
 const squareSizes: Record<ButtonSize, string> = {
-  sm: "h-9 w-9 text-small",
+  sm: "h-11 w-11 text-small sm:h-9 sm:w-9",
   md: "h-11 w-11 text-body",
   lg: "h-14 w-14 text-h3",
 };

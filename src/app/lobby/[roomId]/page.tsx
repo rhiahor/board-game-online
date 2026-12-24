@@ -1,5 +1,6 @@
 "use client";
 
+import { ask, notify } from "@/components/ui/Notices";
 import { use, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useRoom } from "@/lib/hooks/useRoom";
@@ -71,7 +72,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
 
       if (!playerExists && players.length > 0) {
         // Player was kicked! Redirect to join page
-        alert("คุณถูกเตะออกจากห้องแล้ว");
+        notify("หัวห้องนำคุณออกแล้ว ขอรหัสใหม่เพื่อเข้าร่วมอีกครั้ง");
 
         // Forget only this room
         clearRoomPlayerId(roomId);
@@ -167,7 +168,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
 
   // Handle Kick Player
   const handleKick = async (playerIdToKick: string, playerName: string) => {
-    if (!confirm(`ต้องการเตะ ${playerName} ออกจากห้องหรือไม่?`)) return;
+    if (!await ask(`นำ ${playerName} ออกจากห้องนี้ใช่ไหม?`, "นำออกจากห้อง")) return;
 
     if (playerId) await runAction(() => removeMember(roomId, playerIdToKick, playerId));
   };
@@ -182,7 +183,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
   // Handle Leave Room
   const handleLeaveRoom = async () => {
     if (!playerId) return;
-    if (!confirm("ต้องการออกจากห้องหรือไม่?")) return;
+    if (!await ask("คุณต้องเข้าร่วมใหม่หากต้องการกลับมาเล่น", "ออกจากห้อง")) return;
 
     await runAction(
       async () => {
@@ -239,7 +240,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     return (
       <PageShell width="md">
         <div className="flex justify-center py-16">
-          <Spinner size="lg" />
+          <Spinner size="lg" /><span className="ml-3">กำลังเข้าห้อง…</span>
         </div>
       </PageShell>
     );

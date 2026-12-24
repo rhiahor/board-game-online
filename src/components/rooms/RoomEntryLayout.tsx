@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { FaArrowLeft, FaArrowRight, FaDiceFive, FaGamepad, FaPeopleGroup, FaPlus, FaStar } from "react-icons/fa6";
-import { ThemeToggle } from "@/components/theme/ThemeToggle";
+import { SettingsButton } from "@/components/mobile/MobileTools";
 import { Heading, Text } from "@/components/ui";
 import styles from "./RoomEntryLayout.module.css";
 
@@ -62,7 +62,7 @@ export default function RoomEntryLayout({ mode, children }: RoomEntryLayoutProps
       <header className={styles.header}>
         <Link href="/" className={styles.back}><FaArrowLeft aria-hidden />กลับหน้าหลัก</Link>
         <Link href="/" className={styles.brand}><FaGamepad aria-hidden />บอร์ดเกม</Link>
-        <ThemeToggle />
+        <SettingsButton />
       </header>
       <main className={styles.main}>
         <section className={styles.intro} aria-label={copy.introLabel}>

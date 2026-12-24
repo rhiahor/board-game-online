@@ -1,5 +1,6 @@
 'use client';
 
+import { notify } from "@/components/ui/Notices";
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { getDoc, updateDoc } from 'firebase/firestore';
@@ -44,12 +45,12 @@ export default function GameManagementPage() {
           setMaxPlayer(gameData.maxPlayer ?? 1);
           setIsActive(gameData.isActive ?? true);
         } else {
-          alert('ไม่พบข้อมูลเกม');
+          notify('ไม่พบข้อมูลเกม');
           router.push('/admin');
         }
       } catch (error) {
         console.error('Error loading game:', error);
-        alert('เกิดข้อผิดพลาดในการโหลดข้อมูล');
+        notify('เกิดข้อผิดพลาดในการโหลดข้อมูล');
       }
     };
 
@@ -62,12 +63,12 @@ export default function GameManagementPage() {
 
     // Validation
     if (minPlayer < 1) {
-      alert('จำนวนผู้เล่นขั้นต่ำต้องมากกว่า 0');
+      notify('จำนวนผู้เล่นขั้นต่ำต้องมากกว่า 0');
       return;
     }
 
     if (maxPlayer < minPlayer) {
-      alert('จำนวนผู้เล่นสูงสุดต้องมากกว่าหรือเท่ากับจำนวนขั้นต่ำ');
+      notify('จำนวนผู้เล่นสูงสุดต้องมากกว่าหรือเท่ากับจำนวนขั้นต่ำ');
       return;
     }
 
@@ -78,10 +79,10 @@ export default function GameManagementPage() {
         maxPlayer: maxPlayer,
         isActive: isActive,
       });
-      alert('บันทึกสำเร็จ');
+      notify('บันทึกสำเร็จ', true);
     } catch (error) {
       console.error('Error saving:', error);
-      alert('เกิดข้อผิดพลาดในการบันทึก');
+      notify('เกิดข้อผิดพลาดในการบันทึก');
     } finally {
       setSaving(false);
     }

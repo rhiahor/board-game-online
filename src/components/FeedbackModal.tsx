@@ -1,5 +1,6 @@
 'use client';
 
+import { notify } from "@/components/ui/Notices";
 import { useState, useEffect } from 'react';
 import { FaBug, FaLightbulb, FaChevronLeft, FaCheckCircle } from 'react-icons/fa';
 import { Alert, Badge, Button, buttonClasses, Heading, Input, Modal, Select, Spinner, Text, Textarea } from '@/components/ui';
@@ -137,7 +138,7 @@ export default function FeedbackModal({ isOpen, onClose }: FeedbackModalProps) {
       }, 2000);
     } catch (error) {
       console.error('Error submitting:', error);
-      alert(getErrorMessage(error, 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง'));
+      notify(getErrorMessage(error, 'เกิดข้อผิดพลาด กรุณาลองใหม่อีกครั้ง'));
     } finally {
       setSubmitting(false);
     }

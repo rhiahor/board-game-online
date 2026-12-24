@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Anuphan, Bai_Jamjuree, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import ConnectionNotice from "@/components/rooms/ConnectionNotice";
+import MobileTools from "@/components/mobile/MobileTools";
+import Notices from "@/components/ui/Notices";
 import { DotGridBackground, ThemeProvider, ThemeScript } from "@/components/theme";
 import { cn } from "@/lib/utils/cn";
 
@@ -32,6 +34,16 @@ export const metadata: Metadata = {
   description: "Multiplayer party board game with real-time updates",
 };
 
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#fcf7f8" },
+    { media: "(prefers-color-scheme: dark)", color: "#0f0f10" },
+  ],
+};
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -50,7 +62,9 @@ export default function RootLayout({
         <ThemeProvider>
           <DotGridBackground />
           <ConnectionNotice />
+          <MobileTools />
           {children}
+          <Notices />
         </ThemeProvider>
       </body>
     </html>

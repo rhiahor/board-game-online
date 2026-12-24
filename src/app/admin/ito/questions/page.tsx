@@ -1,5 +1,6 @@
 'use client';
 
+import { ask, notify } from "@/components/ui/Notices";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { collection, getDocs, addDoc, updateDoc, deleteDoc, doc, serverTimestamp } from 'firebase/firestore';
@@ -51,7 +52,7 @@ export default function AdminQuestionsPage() {
       setQuestions(questionsData);
     } catch (error) {
       console.error('Error loading questions:', error);
-      alert('ไม่สามารถโหลดโจทย์ได้');
+      notify('ไม่สามารถโหลดโจทย์ได้');
     }
   };
 
@@ -74,7 +75,7 @@ export default function AdminQuestionsPage() {
   // Save question (add or update)
   const handleSave = async () => {
     if (!questionText.trim()) {
-      alert('กรุณากรอกโจทย์');
+      notify('กรุณากรอกโจทย์');
       return;
     }
 
@@ -92,7 +93,7 @@ export default function AdminQuestionsPage() {
     });
 
     if (duplicate) {
-      alert(`โจทย์นี้มีอยู่แล้ว: "${duplicate.questionsTH}"`);
+      notify(`โจทย์นี้มีอยู่แล้ว: "${duplicate.questionsTH}"`);
       return;
     }
 
@@ -127,7 +128,7 @@ export default function AdminQuestionsPage() {
       loadQuestions();
     } catch (error) {
       console.error('Error saving question:', error);
-      alert('ไม่สามารถบันทึกโจทย์ได้');
+      notify('ไม่สามารถบันทึกโจทย์ได้');
     } finally {
       setSubmitting(false);
     }
@@ -148,13 +149,13 @@ export default function AdminQuestionsPage() {
       loadQuestions();
     } catch (error) {
       console.error('Error toggling isActive:', error);
-      alert('ไม่สามารถเปลี่ยนสถานะได้');
+      notify('ไม่สามารถเปลี่ยนสถานะได้');
     }
   };
 
   // Delete question
   const handleDelete = async (question: ItoQuestion) => {
-    if (!confirm(`ต้องการลบโจทย์ "${question.questionsTH}" หรือไม่?`)) {
+    if (!await ask(`ลบโจทย์ “${question.questionsTH}” ถาวรใช่ไหม?`, "ลบโจทย์")) {
       return;
     }
 
@@ -164,7 +165,7 @@ export default function AdminQuestionsPage() {
       loadQuestions();
     } catch (error) {
       console.error('Error deleting question:', error);
-      alert('ไม่สามารถลบโจทย์ได้');
+      notify('ไม่สามารถลบโจทย์ได้');
     }
   };
 

@@ -190,7 +190,7 @@ export default function WritingPhase({
 
       {/* ส่งทั้งหมด: ลอยติดขอบล่างจอบนมือถือ เพื่อกดได้ทันทีโดยไม่ต้องเลื่อน */}
       {myAnswers.length > 1 && readyToSubmit.length > 1 && (
-        <div className="sticky bottom-3 z-10 mt-4">
+        <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 mt-4">
           <Button
             variant="secondary"
             size="lg"

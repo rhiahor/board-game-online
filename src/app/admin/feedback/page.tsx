@@ -1,5 +1,6 @@
 'use client';
 
+import { ask, notify } from "@/components/ui/Notices";
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useFeedback } from '@/lib/hooks/useFeedback';
@@ -38,7 +39,7 @@ export default function AdminFeedbackPage() {
         setSelectedFeedback({ ...selectedFeedback, status });
       }
     } catch {
-      alert('เกิดข้อผิดพลาดในการอัพเดทสถานะ');
+      notify('เกิดข้อผิดพลาดในการอัพเดทสถานะ');
     } finally {
       setUpdating(false);
     }
@@ -46,7 +47,7 @@ export default function AdminFeedbackPage() {
 
   // Handle delete
   const handleDelete = async (feedbackId: string) => {
-    if (!confirm('คุณแน่ใจหรือไม่ที่จะลบ feedback นี้?')) return;
+    if (!await ask('ลบความคิดเห็นนี้ถาวรใช่ไหม?', 'ลบความคิดเห็น')) return;
 
     setUpdating(true);
     try {
@@ -55,7 +56,7 @@ export default function AdminFeedbackPage() {
         setSelectedFeedback(null);
       }
     } catch {
-      alert('เกิดข้อผิดพลาดในการลบ feedback');
+      notify('เกิดข้อผิดพลาดในการลบ feedback');
     } finally {
       setUpdating(false);
     }

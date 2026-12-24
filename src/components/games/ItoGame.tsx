@@ -5,6 +5,8 @@
 
 "use client";
 
+import { notify } from "@/components/ui/Notices";
+import { cue } from "@/components/mobile/feedback";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useItoGame } from "@/lib/hooks/useItoGame";
 import { useVotes } from "@/lib/hooks/useVotes";
@@ -72,6 +74,14 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
   const currentLevel = gameState?.currentLevel;
   const phase = gameState?.phase;
   const phaseEndTimeMs = gameState?.phaseEndTime?.getTime();
+
+  const lastCueRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!phase) return;
+    const key = phase + ":" + currentLevel;
+    if (lastCueRef.current && lastCueRef.current !== key) cue();
+    lastCueRef.current = key;
+  }, [phase, currentLevel]);
 
   const draftKey = "ito-draft:" + sessionId + ":" + playerId + ":" + currentLevel;
   useEffect(() => {
@@ -185,7 +195,7 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
     );
 
     if (!success) {
-      alert("เกิดข้อผิดพลาดในการส่งคำตอบ");
+      notify("ส่งคำใบ้ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วกดส่งอีกครั้ง");
     }
     setSubmitting(false);
   };
@@ -198,7 +208,7 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
     const success = await unsendPlayerAnswer(sessionId, playerId, answerIndex);
 
     if (!success) {
-      alert("เกิดข้อผิดพลาดในการแก้ไขคำตอบ");
+      notify("แก้ไขคำใบ้ไม่ได้ ลองอีกครั้งก่อนเริ่มโหวต");
     }
     setSubmitting(false);
   };
@@ -218,7 +228,7 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
     );
 
     if (!success) {
-      alert("เกิดข้อผิดพลาดในการโหวต");
+      notify("โหวตไม่สำเร็จ เลือกคำใบ้และยืนยันอีกครั้ง");
     }
     setSubmitting(false);
   };

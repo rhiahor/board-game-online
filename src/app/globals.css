@@ -90,3 +90,41 @@
     animation: none !important;
   }
 }
+
+/* Safe area for notched phones and the home indicator */
+body {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.app-toast {
+  left: max(1rem, env(safe-area-inset-left));
+  right: max(1rem, env(safe-area-inset-right));
+  bottom: calc(1rem + env(safe-area-inset-bottom));
+  margin-inline: auto;
+  max-width: 28rem;
+  animation: fade-in 200ms ease-out both;
+}
+
+/* Player turned animations off in settings */
+[data-reduce-motion] *,
+[data-reduce-motion] *::before,
+[data-reduce-motion] *::after {
+  animation-duration: 1ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 1ms !important;
+  scroll-behavior: auto !important;
+}
+
+[data-reduce-motion] .brutal-press,
+[data-reduce-motion] .brutal-press:hover,
+[data-reduce-motion] .brutal-press:active {
+  transform: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast {
+    animation: none;
+  }
+}
