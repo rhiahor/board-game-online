@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
 import { getDoc } from "firebase/firestore";
 import { gameRef } from "@/lib/firebase/refs";
-import { useItoGameLogs, useItoQuestions } from "@/lib/hooks/useItoGameLogs";
+import { useItoQuestions } from "@/lib/hooks/useItoGameLogs";
 import { useAdminAuth } from "@/lib/hooks/useAdminAuth";
 
 // Custom hooks
@@ -42,23 +42,16 @@ export default function ItoGameLogsPage() {
     }
   });
 
-  // Data
-  const { logs, loading: logsLoading } = useItoGameLogs(!!user);
-  const { questions, loading: questionsLoading } = useItoQuestions();
-
-  // Custom hooks
-  const filters = useLogFilters(logs);
-  const actions = useLogActions(logs);
-
-  // Pagination
   const [displayCount, setDisplayCount] = useState(20);
   const LOAD_MORE_COUNT = 20;
+  const filters = useLogFilters(!!user, displayCount);
+  const visible = filters.filteredLogs.slice(0, displayCount);
+  const { questions, loadOptions, failed } = useItoQuestions(visible);
+  const actions = useLogActions(filters.refresh);
+  const { total, test: testLogsCount, edited: editedLogsCount } = filters.counts;
 
-  // Calculate statistics
-  const testLogsCount = logs.filter(log => log.isTest).length;
-  const editedLogsCount = logs.filter(log => log.isEdited).length;
-
-  if (loading || logsLoading || questionsLoading) {
+  if (user && filters.error) return <p role="alert">โหลดประวัติไม่สำเร็จ โปรดลองรีเฟรชหน้า</p>;
+  if (loading || filters.loading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-gray-900 text-xl">กำลังโหลด...</div>
@@ -96,7 +89,9 @@ export default function ItoGameLogsPage() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Filters Section */}
+        {failed && <p role="alert">โหลดชื่อโจทย์ไม่สำเร็จ</p>}
         <LogFilters
+          loadOptions={loadOptions}
           selectedAgeRange={filters.selectedAgeRange}
           setSelectedAgeRange={filters.setSelectedAgeRange}
           selectedQuestion={filters.selectedQuestion}
@@ -114,19 +109,25 @@ export default function ItoGameLogsPage() {
           endDate={filters.endDate}
           setEndDate={filters.setEndDate}
           questions={questions}
-          totalLogs={logs.length}
-          filteredCount={filters.filteredLogs.length}
+          totalLogs={total}
+          filteredCount={filters.filteredCount}
           hasActiveFilters={filters.hasActiveFilters}
           onResetFilters={filters.resetFilters}
         />
 
+        {filters.stale && (
+          <button className="mb-4 text-blue-700 underline" onClick={filters.refresh}>
+            ข้อมูลมีการเปลี่ยนแปลง · โหลดผลการค้นหาใหม่
+          </button>
+        )}
+
         {/* Analytics Section */}
         <LogAnalytics
-          totalLogs={logs.length}
-          filteredLogs={filters.filteredLogs.length}
+          totalLogs={total}
+          filteredLogs={filters.filteredCount}
           testLogsCount={testLogsCount}
           editedLogsCount={editedLogsCount}
-          displayCount={Math.min(displayCount, filters.filteredLogs.length)}
+          displayCount={visible.length}
           onDeleteAllTestLogs={() => actions.setShowDeleteTestConfirm(true)}
         />
 
@@ -140,7 +141,7 @@ export default function ItoGameLogsPage() {
 
           {/* Desktop Table View */}
           <LogTable
-            logs={filters.filteredLogs.slice(0, displayCount)}
+            logs={visible}
             questions={questions}
             sortField={filters.sortField}
             sortDirection={filters.sortDirection}
@@ -151,14 +152,14 @@ export default function ItoGameLogsPage() {
 
           {/* Mobile Cards View */}
           <LogCards
-            logs={filters.filteredLogs.slice(0, displayCount)}
+            logs={visible}
             questions={questions}
             onEdit={actions.openEditModal}
             onDelete={(logId, answer) => actions.setDeleteConfirm({ logId, answer })}
           />
 
           {/* Load More Buttons */}
-          {displayCount < filters.filteredLogs.length && (
+          {displayCount < filters.filteredCount && (
             <div className="flex gap-2 mt-6 justify-center">
               <button
                 onClick={() => setDisplayCount(prev => prev + LOAD_MORE_COUNT)}
@@ -167,16 +168,16 @@ export default function ItoGameLogsPage() {
                 โหลดเพิ่มเติม ({LOAD_MORE_COUNT} รายการ)
               </button>
               <button
-                onClick={() => setDisplayCount(filters.filteredLogs.length)}
+                onClick={() => setDisplayCount(filters.filteredCount)}
                 className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
               >
-                โหลดทั้งหมด ({filters.filteredLogs.length} รายการ)
+                โหลดทั้งหมด ({filters.filteredCount} รายการ)
               </button>
             </div>
           )}
 
           {/* No Results */}
-          {filters.filteredLogs.length === 0 && (
+          {filters.filteredCount === 0 && (
             <div className="text-center py-12">
               <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
@@ -212,7 +213,7 @@ export default function ItoGameLogsPage() {
         testLogsCount={testLogsCount}
         isDeleting={actions.isDeletingTest}
         onClose={() => actions.setShowDeleteTestConfirm(false)}
-        onConfirm={actions.handleDeleteAllTestLogs}
+        onConfirm={() => actions.handleDeleteAllTestLogs(testLogsCount)}
       />
     </div>
   );

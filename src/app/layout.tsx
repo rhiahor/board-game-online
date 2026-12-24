@@ -27,6 +27,7 @@ const numberFont = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  appleWebApp: { capable: true, title: "บอร์ดเกม" },
   title: "Party Game - Board Game",
   description: "Multiplayer party board game with real-time updates",
 };

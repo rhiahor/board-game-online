@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import { saveAge, shouldAskAge } from '@/lib/utils/ageStorage';
-import { saveAgeToFirebase } from '@/lib/firebase/age';
 import { Alert, Button, Heading, Modal, Text } from '@/components/ui';
 import { getErrorMessage } from '@/lib/utils/error';
 
@@ -43,7 +42,7 @@ export default function AgeModal() {
       saveAge(range);
 
       // บันทึกลง Firebase (ไม่รอผลลัพธ์ เพื่อให้ UX ไหลลื่น)
-      saveAgeToFirebase(range).catch((error) => {
+      import('@/lib/firebase/age').then(({ saveAgeToFirebase }) => saveAgeToFirebase(range)).catch((error) => {
         console.error('Failed to save age to Firebase:', error);
         // ไม่แสดง error ให้ user เพราะข้อมูลถูกเก็บใน localStorage แล้ว
       });

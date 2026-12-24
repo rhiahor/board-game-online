@@ -91,3 +91,10 @@
 @media (prefers-reduced-motion: reduce) {
   .page *, .page *::before, .progress::-webkit-progress-value { animation: none !important; transition: none !important; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .player { animation: playerJoin .2s ease-out; }
+}
+@keyframes playerJoin {
+  from { opacity: 0; transform: translateY(12px) scale(.98); }
+}

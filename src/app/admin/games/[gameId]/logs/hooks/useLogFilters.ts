@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { ItoGameLog } from '@/lib/hooks/useItoGameLogs';
+import { useItoGameLogs, type LogSource } from '@/lib/hooks/useItoGameLogs';
 import { toDate } from '@/lib/utils/date';
 
 export type SortField = 'createdAt' | 'number' | 'answer';
 
-export function useLogFilters(logs: ItoGameLog[]) {
+export function useLogFilters(enabled: boolean, size: number) {
   const [selectedAgeRange, setSelectedAgeRange] = useState<string>("all");
   const [selectedQuestion, setSelectedQuestion] = useState<string>("all");
   const [minNumber, setMinNumber] = useState<string>("");
@@ -27,6 +27,43 @@ export function useLogFilters(logs: ItoGameLog[]) {
     }
   };
 
+  const hasActiveFilters =
+    selectedAgeRange !== "all" ||
+    selectedQuestion !== "all" ||
+    minNumber !== "" ||
+    maxNumber !== "" ||
+    selectedEditStatus !== "all" ||
+    selectedTestStatus !== "all" ||
+    startDate !== "" ||
+    endDate !== "";
+
+  let source: LogSource = hasActiveFilters || sortField !== 'createdAt' || sortDirection !== 'desc'
+    ? 'all' : 'recent';
+  let value: string | boolean = '';
+  let upper = '';
+  if (selectedQuestion !== 'all') {
+    source = 'questionId';
+    value = selectedQuestion;
+  } else if (startDate || endDate) {
+    source = 'createdAt';
+    value = startDate;
+    upper = endDate;
+  } else if (minNumber || maxNumber) {
+    source = 'number';
+    value = minNumber;
+    upper = maxNumber;
+  } else if (selectedAgeRange !== 'all') {
+    source = 'ageRange';
+    value = selectedAgeRange;
+  } else if (selectedTestStatus === 'test') {
+    source = 'isTest';
+    value = true;
+  } else if (selectedEditStatus === 'edited') {
+    source = 'isEdited';
+    value = true;
+  }
+  const data = useItoGameLogs(enabled, size, source, value, upper);
+  const { logs } = data;
   const filteredLogs = useMemo(() => {
     const filtered = logs.filter((log) => {
       // Age range filter
@@ -113,16 +150,6 @@ export function useLogFilters(logs: ItoGameLog[]) {
     setEndDate("");
   };
 
-  const hasActiveFilters =
-    selectedAgeRange !== "all" ||
-    selectedQuestion !== "all" ||
-    minNumber !== "" ||
-    maxNumber !== "" ||
-    selectedEditStatus !== "all" ||
-    selectedTestStatus !== "all" ||
-    startDate !== "" ||
-    endDate !== "";
-
   return {
     // States
     selectedAgeRange,
@@ -148,7 +175,8 @@ export function useLogFilters(logs: ItoGameLog[]) {
     handleSort,
     resetFilters,
 
-    // Computed
+    ...data,
+    filteredCount: source === "recent" ? data.counts.total : filteredLogs.length,
     filteredLogs,
     hasActiveFilters,
   };

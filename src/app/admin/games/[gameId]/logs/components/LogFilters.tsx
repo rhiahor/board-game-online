@@ -18,6 +18,7 @@ interface LogFiltersProps {
   setEndDate: (value: string) => void;
 
   // Data
+  loadOptions: () => void;
   questions: { [key: string]: string };
   totalLogs: number;
   filteredCount: number;
@@ -44,6 +45,7 @@ export function LogFilters({
   setStartDate,
   endDate,
   setEndDate,
+  loadOptions,
   questions,
   totalLogs,
   filteredCount,
@@ -87,6 +89,7 @@ export function LogFilters({
             คำถาม
           </label>
           <select
+            onFocus={loadOptions}
             value={selectedQuestion}
             onChange={(e) => setSelectedQuestion(e.target.value)}
             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"

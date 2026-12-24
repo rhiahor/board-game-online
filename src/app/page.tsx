@@ -3,11 +3,13 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FaArrowRight, FaComments, FaDiceFive, FaGamepad, FaPeopleGroup, FaPlus, FaStar } from "react-icons/fa6";
-import FeedbackModal from "@/components/FeedbackModal";
+import dynamic from "next/dynamic";
 import { Button, buttonClasses } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils/cn";
 import styles from "./home.module.css";
+
+const FeedbackModal = dynamic(() => import("@/components/FeedbackModal"));
 
 const steps = [
   { number: "01", title: "เปิดโต๊ะ", detail: "สร้างห้อง แล้วเลือกเกมที่อยากเล่น", icon: FaPlus },
@@ -64,7 +66,7 @@ export default function Home() {
         </section>
       </main>
       <footer className={styles.footer}><span>เวลาของเพื่อน เริ่มที่โต๊ะนี้</span><Button variant="ghost" size="sm" icon={<FaComments aria-hidden />} onClick={() => setShowFeedbackModal(true)}>แจ้งปัญหา / เพิ่มโจทย์</Button></footer>
-      <FeedbackModal isOpen={showFeedbackModal} onClose={() => setShowFeedbackModal(false)} />
+      {showFeedbackModal && <FeedbackModal isOpen onClose={() => setShowFeedbackModal(false)} />}
     </div>
   );
 }

@@ -8,6 +8,8 @@ import {
   doc,
   getDoc,
   getDocs,
+  getDocsFromServer,
+  getDocFromServer,
   setDoc,
   updateDoc,
   deleteDoc,
@@ -22,6 +24,7 @@ import {
   writeBatch,
   addDoc,
 } from 'firebase/firestore';
+import { createQuestionPool } from './questionPool';
 import { db } from './config';
 import { gameSessionRef, roomRef, sessionSubcollectionRef, sessionSubdocRef } from './refs';
 import type { ItoGamePhase, ItoGameState, ItoPlayerAnswer, ItoQuestion } from '@/types/ito';
@@ -114,41 +117,29 @@ async function getTimeLimitFromRoom(roomId: string): Promise<number> {
   }
 }
 
-/**
- * สุ่มเลือกโจทย์จาก ito_questions (เฉพาะโจทย์ที่ isActive = true)
- */
+const pickQuestion = createQuestionPool<ItoQuestion>(
+  async () => {
+    const snapshot = await getDocsFromServer(collection(db, 'ito_questions'));
+    return snapshot.docs.filter(row => {
+      const active = row.get('isActive');
+      return active === true || active === undefined;
+    }).map(row => row.id);
+  },
+  async id => {
+    const row = await getDocFromServer(doc(db, 'ito_questions', id));
+    if (!row.exists()) return undefined;
+    return {
+      id,
+      questionsTH: row.get('questionsTH') || 'ไม่มีโจทย์',
+      isActive: row.get('isActive'),
+      createdBy: row.get('createdBy'),
+    };
+  },
+);
+
 export async function getRandomQuestion(): Promise<ItoQuestion | null> {
   try {
-    const questionsRef = collection(db, 'ito_questions');
-    const snapshot = await getDocs(questionsRef);
-
-    if (snapshot.empty) {
-      console.error('❌ No questions found in ito_questions collection');
-      return null;
-    }
-
-    // กรองเฉพาะโจทย์ที่ isActive = true (default true ถ้าไม่มี field)
-    const activeQuestions = snapshot.docs
-      .filter((doc) => {
-        const isActive = doc.data().isActive;
-        return isActive === undefined || isActive === true;
-      })
-      .map((doc) => ({
-        id: doc.id,
-        questionsTH: doc.data().questionsTH || 'ไม่มีโจทย์',
-        isActive: doc.data().isActive ?? true,
-        createdBy: doc.data().createdBy, // เพิ่มการดึง createdBy
-      }));
-
-    if (activeQuestions.length === 0) {
-      console.error('❌ No active questions found in ito_questions collection');
-      return null;
-    }
-
-    // Random เลือก 1 โจทย์จากโจทย์ที่ active
-    const randomIndex = Math.floor(Math.random() * activeQuestions.length);
-    console.log(`🎲 Selected random question from ${activeQuestions.length} active questions`);
-    return activeQuestions[randomIndex];
+    return await pickQuestion();
   } catch (error) {
     console.error('Error getting random question:', error);
     return null;

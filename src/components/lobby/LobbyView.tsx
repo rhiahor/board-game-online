@@ -2,7 +2,6 @@
 
 import { FaArrowRight, FaCheck, FaClock, FaCrown, FaGamepad, FaPeopleGroup, FaPlus } from "react-icons/fa6";
 import { LuCheck, LuCopy, LuPencil, LuX } from "react-icons/lu";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import type { Game, Player, Room } from "@/types";
 import { Alert, Badge, Button, Heading, IconButton, Input, PageShell } from "@/components/ui";
 import { getPlayerColor } from "@/lib/theme/playerColors";
@@ -36,7 +35,6 @@ interface LobbyViewProps {
 }
 
 export default function LobbyView({ room, players, selectedGame, playerId, isHost, canStartGame, minPlayers, copied, busy, error, settings, onCopy, onLeave, onStart, onReady, onKick }: LobbyViewProps) {
-  const reduceMotion = useReducedMotion();
   const isReady = Boolean(players.find(player => player.id === playerId)?.isReady);
   const maxAllowedPlayers = selectedGame?.maxPlayer || 10;
   const settingsValid = Number.isFinite(settings.value) && settings.value >= room.currentPlayers && settings.value <= maxAllowedPlayers;
@@ -90,14 +88,8 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
           </div>}
           <p className={styles.panelHint}>เช็กชื่อและสถานะความพร้อมก่อนเริ่มเกม</p>
           <ul className={styles.playerList} aria-label="รายชื่อผู้เล่น">
-            <AnimatePresence initial={false}>
-              {players.map((player, index) => <motion.li
+              {players.map((player, index) => <li
                 key={player.id}
-                layout={!reduceMotion}
-                initial={reduceMotion ? false : { opacity: 0, y: 12, scale: .98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={reduceMotion ? { opacity: 1 } : { opacity: 0, scale: .97 }}
-                transition={{ duration: reduceMotion ? 0 : .2 }}
                 className={styles.player}
                 data-self={player.id === playerId || undefined}
               >
@@ -110,8 +102,7 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
                   {player.isHost ? <Badge tone="primary"><FaCrown aria-hidden />หัวห้อง</Badge> : player.isReady ? <Badge tone="success"><FaCheck aria-hidden />พร้อม</Badge> : <span className={styles.waiting}><FaClock aria-hidden />ยังไม่พร้อม</span>}
                   {isHost && !player.isHost && <IconButton variant="ghost" size="sm" onClick={() => onKick(player.id, player.name)} disabled={busy} label={`นำ ${player.name} ออกจากห้อง`} icon={<LuX aria-hidden />} />}
                 </div>
-              </motion.li>)}
-            </AnimatePresence>
+              </li>)}
           </ul>
           {openSeats > 0 && <div className={styles.emptySeat}><span><FaPlus aria-hidden /></span><div><strong>ยังมีที่ว่างอีก {openSeats} ที่</strong><p>ส่งรหัสห้อง ชวนเพื่อนมานั่งด้วยกัน</p></div></div>}
         </section>

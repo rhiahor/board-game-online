@@ -1,6 +1,5 @@
 'use client';
 
-import { useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { useUserAnalytics } from '@/lib/hooks/useUserAnalytics';
 import { useAdminAuth } from '@/lib/hooks/useAdminAuth';
@@ -9,54 +8,9 @@ export default function AnalyticsPage() {
   const router = useRouter();
   // Check authentication + auto-logout after 8 hours of inactivity
   const { user, loading } = useAdminAuth();
-  const { analytics, loading: analyticsLoading } = useUserAnalytics(!!user);
+  const { stats, error, loading: analyticsLoading } = useUserAnalytics(!!user);
 
-  // คำนวณสถิติ
-  const stats = useMemo(() => {
-    if (!analytics.length) return null;
-
-    // นับจำนวนแต่ละช่วงอายุ
-    const ageRanges: Record<string, number> = {};
-    analytics.forEach((a) => {
-      ageRanges[a.ageRange] = (ageRanges[a.ageRange] || 0) + 1;
-    });
-
-    // นับจำนวนแต่ละประเภทอุปกรณ์
-    const deviceTypes: Record<string, number> = {};
-    analytics.forEach((a) => {
-      deviceTypes[a.deviceType] = (deviceTypes[a.deviceType] || 0) + 1;
-    });
-
-    // นับจำนวนแต่ละ OS
-    const osList: Record<string, number> = {};
-    analytics.forEach((a) => {
-      osList[a.os] = (osList[a.os] || 0) + 1;
-    });
-
-    // นับจำนวนแต่ละ Browser
-    const browsers: Record<string, number> = {};
-    analytics.forEach((a) => {
-      browsers[a.browser] = (browsers[a.browser] || 0) + 1;
-    });
-
-    // คำนวณ screen size เฉลี่ย
-    const avgScreenWidth = Math.round(
-      analytics.reduce((sum, a) => sum + a.screenWidth, 0) / analytics.length
-    );
-    const avgScreenHeight = Math.round(
-      analytics.reduce((sum, a) => sum + a.screenHeight, 0) / analytics.length
-    );
-
-    return {
-      total: analytics.length,
-      ageRanges,
-      deviceTypes,
-      osList,
-      browsers,
-      avgScreenWidth,
-      avgScreenHeight,
-    };
-  }, [analytics]);
+  if (user && error) return <p role="alert">โหลดสถิติไม่สำเร็จ โปรดลองรีเฟรชหน้า</p>;
 
   if (loading || analyticsLoading) {
     return (

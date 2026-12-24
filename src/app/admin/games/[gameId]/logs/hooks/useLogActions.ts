@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { deleteGameLogs, updateGameLogAnswer } from '@/lib/firebase/ito';
-import { ItoGameLog } from '@/lib/hooks/useItoGameLogs';
+import { collection, getDocs, query, where } from 'firebase/firestore';
+import { db } from '@/lib/firebase/config';
 
-export function useLogActions(logs: ItoGameLog[]) {
+export function useLogActions(refresh: () => void) {
   // Delete single log
   const [deleteConfirm, setDeleteConfirm] = useState<{
     logId: string;
@@ -27,6 +28,7 @@ export function useLogActions(logs: ItoGameLog[]) {
     try {
       const success = await deleteGameLogs(logIds);
       if (success) {
+        refresh();
         setDeleteConfirm(null);
       } else {
         alert('เกิดข้อผิดพลาดในการลบ log');
@@ -45,6 +47,7 @@ export function useLogActions(logs: ItoGameLog[]) {
     try {
       const success = await updateGameLogAnswer(editingLog.logId, editedAnswer.trim());
       if (success) {
+        refresh();
         setEditingLog(null);
         setEditedAnswer("");
       } else {
@@ -57,19 +60,20 @@ export function useLogActions(logs: ItoGameLog[]) {
     }
   };
 
-  const handleDeleteAllTestLogs = async () => {
-    const testLogIds = logs.filter(log => log.isTest).map(log => log.id);
-
-    if (testLogIds.length === 0) {
-      alert('ไม่มี log ทดสอบให้ลบ');
-      setShowDeleteTestConfirm(false);
-      return;
-    }
-
+  const handleDeleteAllTestLogs = async (expected: number) => {
     setIsDeletingTest(true);
     try {
+      const tests = await getDocs(query(collection(db, 'ito_game_logs'), where('isTest', '==', true)));
+      const testLogIds = tests.docs.map(row => row.id);
+      if (!testLogIds.length || testLogIds.length !== expected) {
+        refresh();
+        alert("จำนวน Log ทดสอบเปลี่ยนไป กรุณาตรวจสอบอีกครั้ง");
+        setShowDeleteTestConfirm(false);
+        return;
+      }
       const success = await deleteGameLogs(testLogIds);
       if (success) {
+        refresh();
         setShowDeleteTestConfirm(false);
         alert(`ลบ log ทดสอบสำเร็จ ${testLogIds.length} รายการ`);
       } else {
