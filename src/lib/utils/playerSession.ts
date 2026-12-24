@@ -1,40 +1,36 @@
-/**
- * Player Session Storage
- * เก็บ playerId ของแต่ละห้องไว้ใน localStorage
- */
+const LAST_ROOM = 'lastRoomId';
 
-import { AGE_STORAGE_KEYS } from './ageStorage';
-
-const LAST_PLAYER_ID_KEY = 'playerId';
-
-function roomPlayerKey(roomId: string): string {
+function roomPlayerKey(roomId: string) {
   return `room_${roomId}_playerId`;
 }
 
-/**
- * ล้าง localStorage ทั้งหมดก่อนเข้าห้องใหม่ (กันข้อมูลค้าง) แต่เก็บข้อมูลอายุไว้
- */
-export function resetStorageKeepingAge(): void {
-  const saved = AGE_STORAGE_KEYS.map((key) => [key, localStorage.getItem(key)] as const);
-  localStorage.clear();
-  saved.forEach(([key, value]) => {
-    if (value) localStorage.setItem(key, value);
-  });
-}
-
-export function savePlayerSession(roomId: string, playerId: string): void {
-  localStorage.setItem(LAST_PLAYER_ID_KEY, playerId);
+export function savePlayerSession(roomId: string, playerId: string, code?: string) {
   localStorage.setItem(roomPlayerKey(roomId), playerId);
+  if (code) localStorage.setItem(`room_${roomId}_code`, code);
+  localStorage.setItem('playerId', playerId);
+  localStorage.setItem(LAST_ROOM, roomId);
 }
 
-export function getRoomPlayerId(roomId: string): string | null {
+export function getRoomPlayerId(roomId: string) {
   return localStorage.getItem(roomPlayerKey(roomId));
 }
 
-/**
- * ลบ playerId ของห้องนี้ (includeLastPlayerId = ลบ playerId ล่าสุดด้วย)
- */
-export function clearRoomPlayerId(roomId: string, includeLastPlayerId = false): void {
+export function lastSession() {
+  let roomId = localStorage.getItem(LAST_ROOM);
+  // Older clients stored only the last player ID and a per-room mapping.
+  const player = localStorage.getItem('playerId');
+  if (!roomId && player) {
+    const key = Object.keys(localStorage).find(k =>
+      /^room_[\w-]+_playerId$/.test(k) && localStorage.getItem(k) === player);
+    roomId = key?.slice(5, -9) ?? null;
+  }
+  if (!roomId || !/^[\w-]+$/.test(roomId) || !getRoomPlayerId(roomId)) return null;
+  return { roomId, code: localStorage.getItem(`room_${roomId}_code`) };
+}
+
+export function clearRoomPlayerId(roomId: string) {
+  if (localStorage.getItem('playerId') === getRoomPlayerId(roomId)) localStorage.removeItem('playerId');
+  if (localStorage.getItem(LAST_ROOM) === roomId) localStorage.removeItem(LAST_ROOM);
   localStorage.removeItem(roomPlayerKey(roomId));
-  if (includeLastPlayerId) localStorage.removeItem(LAST_PLAYER_ID_KEY);
+  localStorage.removeItem(`room_${roomId}_code`);
 }

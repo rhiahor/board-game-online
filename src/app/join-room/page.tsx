@@ -1,12 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useRoomPreview } from "@/lib/hooks/useRoomPreview";
+import { useEffect, useState } from "react";
 import { Alert, Button, Input, Text } from "@/components/ui";
 
 import RoomEntryLayout from "@/components/rooms/RoomEntryLayout";
 import { formatRoomCode, ROOM_CODE_LENGTH } from "@/lib/utils/roomCode";
 import { getPlayerNameError, PLAYER_NAME_MAX_LENGTH } from "@/lib/utils/playerName";
-import { resetStorageKeepingAge, savePlayerSession } from "@/lib/utils/playerSession";
+import { getRoomPlayerId, savePlayerSession } from "@/lib/utils/playerSession";
 import { fetchJson } from "@/lib/utils/apiClient";
 import { FaArrowRight } from "react-icons/fa6";
 
@@ -34,6 +35,14 @@ export default function JoinRoomPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [apiError, setApiError] = useState<string | null>(null);
 
+  const { preview, retry } = useRoomPreview(formData.roomCode);
+  useEffect(() => {
+    const code = new URLSearchParams(location.search).get("code");
+    if (!code) return;
+    if (/^[0-9]{3}-?[0-9]{3}$/.test(code)) setFormData(prev => ({ ...prev, roomCode: code.replace("-", "") }));
+    else setApiError("ลิงก์ไม่ถูกต้อง กรุณากรอกรหัส 6 หลัก");
+  }, []);
+
   const handleRoomCodeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     let value = e.target.value;
 
@@ -45,14 +54,8 @@ export default function JoinRoomPage() {
 
     setFormData({ ...formData, roomCode: value });
 
-    // Validation
-    if (value.length === 0) {
-      setErrors({ ...errors, roomCode: "กรุณากรอกรหัสห้อง" });
-    } else if (value.length < ROOM_CODE_LENGTH) {
-      setErrors({ ...errors, roomCode: "รหัสห้องต้องเป็นตัวเลข 6 หลัก" });
-    } else {
-      setErrors({ ...errors, roomCode: "" });
-    }
+    setApiError(null);
+    setErrors({ ...errors, roomCode: "" });
   };
 
   const handlePlayerNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -75,16 +78,12 @@ export default function JoinRoomPage() {
       return;
     }
 
+    if (!preview?.allowed || isLoading) return;
     const playerNameError = getPlayerNameError(formData.playerName);
     if (playerNameError) {
       setErrors({ ...errors, playerName: playerNameError });
       return;
     }
-
-    // IMPORTANT: Clear ALL localStorage BEFORE joining to prevent stale data
-    // BUT preserve user age data so they don't have to re-enter it
-    console.log("🗑️ Clearing all localStorage before joining...");
-    resetStorageKeepingAge();
 
     // Start loading
     setIsLoading(true);
@@ -105,7 +104,7 @@ export default function JoinRoomPage() {
         });
 
         // Save NEW playerId to localStorage
-        savePlayerSession(data.roomId, data.playerId);
+        savePlayerSession(data.roomId, data.playerId, data.code);
 
         console.log("💾 Saved new playerId to localStorage:", data.playerId);
 
@@ -159,6 +158,16 @@ export default function JoinRoomPage() {
           className="h-auto py-4 text-center font-number text-h2 tracking-[0.3em]"
         />
 
+        {formData.roomCode.length === 6 && <div role="status" className="text-center">
+          {preview?.message ?? "กำลังตรวจสอบห้อง…"}
+          {preview && !preview.allowed && !preview.resume && <Button type="button" variant="ghost" onClick={retry}>ตรวจอีกครั้ง</Button>}
+        </div>}
+        {preview?.resume ? <Button href={preview.resume.href} onClick={event => {
+          const roomId = preview.resume!.roomId;
+          const id = getRoomPlayerId(roomId);
+          if (id) savePlayerSession(roomId, id, preview.code);
+          else { event.preventDefault(); retry(); }
+        }} fullWidth>กลับเข้าห้องเดิม</Button> : <>
         {/* Player Name Input */}
         <div>
           <Input
@@ -184,11 +193,12 @@ export default function JoinRoomPage() {
           size="lg"
           fullWidth
           loading={isLoading}
-          disabled={!isFormValid || isLoading}
+          disabled={!preview?.allowed || !isFormValid || isLoading}
         >
           {isLoading ? "กำลังเข้าห้อง..." : "เข้าร่วมห้องเกม"}
           {!isLoading && <FaArrowRight aria-hidden />}
         </Button>
+        </>}
       </form>
 
       {/* Info Box */}

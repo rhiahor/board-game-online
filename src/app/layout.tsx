@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Anuphan, Bai_Jamjuree, Space_Grotesk } from "next/font/google";
 import "./globals.css";
-import AgeModal from "@/components/AgeModal";
+import ConnectionNotice from "@/components/rooms/ConnectionNotice";
 import { DotGridBackground, ThemeProvider, ThemeScript } from "@/components/theme";
 import { cn } from "@/lib/utils/cn";
 
@@ -49,8 +49,8 @@ export default function RootLayout({
       <body>
         <ThemeProvider>
           <DotGridBackground />
+          <ConnectionNotice />
           {children}
-          <AgeModal />
         </ThemeProvider>
       </body>
     </html>

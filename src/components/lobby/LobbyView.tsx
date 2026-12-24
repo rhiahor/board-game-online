@@ -1,5 +1,6 @@
 "use client";
 
+import Invite from "@/components/rooms/Invite";
 import { FaArrowRight, FaCheck, FaClock, FaCrown, FaGamepad, FaPeopleGroup, FaPlus } from "react-icons/fa6";
 import { LuCheck, LuCopy, LuPencil, LuX } from "react-icons/lu";
 import type { Game, Player, Room } from "@/types";
@@ -66,6 +67,7 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
           <Button variant="outline" size="sm" fullWidth onClick={onCopy} icon={copied ? <LuCheck aria-hidden /> : <LuCopy aria-hidden />}>
             {copied ? "คัดลอกแล้ว! ส่งให้เพื่อนได้เลย" : "คัดลอกรหัสห้อง"}
           </Button>
+          <Invite code={room.code} />
           <span className={styles.copyStatus} role="status">{copied ? "คัดลอกรหัสห้องแล้ว" : "ส่งรหัสนี้ให้เพื่อนกรอกที่หน้าเข้าร่วมห้อง"}</span>
         </div>
       </section>

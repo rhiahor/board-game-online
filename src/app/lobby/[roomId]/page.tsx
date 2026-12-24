@@ -27,6 +27,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
   const { room, loading: roomLoading, error: roomError } = useRoom(roomId);
   const {
     players,
+    confirmed,
     loading: playersLoading,
     error: playersError,
   } = usePlayers(roomId);
@@ -54,7 +55,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
   // Check if current player was kicked (not in players list anymore)
   useEffect(() => {
     // Wait until we have players data and not loading
-    if (playersLoading) {
+    if (playersLoading || !confirmed) {
       return;
     }
 
@@ -71,8 +72,8 @@ export default function LobbyPage({ params }: LobbyPageProps) {
         // Player was kicked! Redirect to join page
         alert("คุณถูกเตะออกจากห้องแล้ว");
 
-        // Clear ALL localStorage related to this player and room
-        clearRoomPlayerId(roomId, true);
+        // Forget only this room
+        clearRoomPlayerId(roomId);
 
         // Redirect to join page after a short delay
         setTimeout(() => {
@@ -86,7 +87,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     if (!playerId && !playersLoading) {
       router.push("/join-room");
     }
-  }, [playerId, players, playersLoading, roomId, router]);
+  }, [confirmed, playerId, players, playersLoading, roomId, router]);
 
   // Copy room code to clipboard
   const handleCopyCode = async () => {
@@ -185,6 +186,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     await runAction(
       async () => {
         await leaveRoom(roomId, playerId);
+        clearRoomPlayerId(roomId);
         router.push("/");
       },
       { keepLoading: true }
@@ -253,6 +255,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
           <Alert tone="danger" className="mb-6 text-left">
             {roomError || playersError || "ไม่พบห้อง"}
           </Alert>
+          <Button className="mb-3" fullWidth onClick={() => location.reload()}>ลองอีกครั้ง</Button>
           <Button href="/" variant="outline">
             กลับหน้าหลัก
           </Button>

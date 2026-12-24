@@ -45,6 +45,7 @@ export default function GamePage({ params }: GamePageProps) {
   const { room, loading: roomLoading, error: roomError } = useRoom(roomId);
   const {
     players,
+    confirmed,
     loading: playersLoading,
     error: playersError,
   } = usePlayers(roomId);
@@ -83,7 +84,7 @@ export default function GamePage({ params }: GamePageProps) {
 
   // Check if player is still in the room
   useEffect(() => {
-    if (!playersLoading && playerId) {
+    if (confirmed && !playersLoading && playerId) {
       const playerExists = players.some((p) => p.id === playerId);
 
       if (!playerExists && players.length > 0) {
@@ -93,7 +94,7 @@ export default function GamePage({ params }: GamePageProps) {
         router.push("/");
       }
     }
-  }, [playerId, players, playersLoading, roomId, router]);
+  }, [confirmed, playerId, players, playersLoading, roomId, router]);
 
   // Get selected game details
   const selectedGame = games.find((g) => g.id === room?.gameId);
@@ -118,6 +119,7 @@ export default function GamePage({ params }: GamePageProps) {
           <Alert tone="danger" className="mb-6">
             {roomError || playersError || "ไม่พบห้อง"}
           </Alert>
+          <Button className="mb-3" fullWidth onClick={() => location.reload()}>ลองอีกครั้ง</Button>
           <Button href="/">กลับหน้าหลัก</Button>
         </Card>
       </div>
@@ -137,6 +139,7 @@ export default function GamePage({ params }: GamePageProps) {
             variant="outline"
             size="sm"
             aria-label="กลับหน้าหลัก"
+            onClick={e => { if (!confirm("กลับหน้าหลักไหม? คุณกลับเข้าเกมนี้ได้จากเครื่องเดิม")) e.preventDefault(); }}
             icon={<LuHouse aria-hidden />}
             className="shrink-0"
           />

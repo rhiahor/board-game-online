@@ -13,11 +13,13 @@ import { Player } from '@/types';
 
 interface UsePlayersResult {
   players: Player[];
+  confirmed: boolean;
   loading: boolean;
   error: string | null;
 }
 
 export function usePlayers(roomId: string): UsePlayersResult {
+  const [confirmed, setConfirmed] = useState(false);
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +40,9 @@ export function usePlayers(roomId: string): UsePlayersResult {
     // Subscribe to real-time updates
     const unsubscribe = onSnapshot(
       q,
+      { includeMetadataChanges: true },
       (snapshot) => {
+        setConfirmed(!snapshot.metadata.fromCache && !snapshot.metadata.hasPendingWrites);
         const playersData: Player[] = [];
 
         snapshot.forEach((doc) => {
@@ -64,7 +68,7 @@ export function usePlayers(roomId: string): UsePlayersResult {
       },
       (err) => {
         console.error('Error listening to players:', err);
-        setError('Failed to load players');
+        setError('โหลดรายชื่อผู้เล่นไม่ได้');
         setLoading(false);
       }
     );
@@ -75,5 +79,5 @@ export function usePlayers(roomId: string): UsePlayersResult {
     };
   }, [roomId]);
 
-  return { players, loading, error };
+  return { players, confirmed, loading, error };
 }

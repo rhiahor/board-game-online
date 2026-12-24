@@ -3,12 +3,15 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FaArrowRight, FaComments, FaDiceFive, FaGamepad, FaPeopleGroup, FaPlus, FaStar } from "react-icons/fa6";
+import HomeEntry from "@/components/rooms/HomeEntry";
+import AgeModal from "@/components/AgeModal";
 import dynamic from "next/dynamic";
 import { Button, buttonClasses } from "@/components/ui";
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { cn } from "@/lib/utils/cn";
 import styles from "./home.module.css";
 
+const GameList = dynamic(() => import("@/components/rooms/GameList"));
 const FeedbackModal = dynamic(() => import("@/components/FeedbackModal"));
 
 const steps = [
@@ -18,6 +21,7 @@ const steps = [
 ];
 
 export default function Home() {
+  const [showGames, setShowGames] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
   return (
     <div className={styles.home}>
@@ -37,8 +41,10 @@ export default function Home() {
             <p className={styles.description}>เปลี่ยนเวลาว่างให้เป็นเวลาของเพื่อน<br className="hidden md:block" /> เล่นบอร์ดเกมออนไลน์ หัวเราะไปด้วยกันได้ทุกที่</p>
             <div className={styles.actions}>
               <Link href="/create-room" className={cn(buttonClasses({ size: "lg" }), styles.action)}><FaPlus aria-hidden />สร้างห้องเกม<FaArrowRight className={styles.arrow} aria-hidden /></Link>
-              <Link href="/join-room" className={cn(buttonClasses({ variant: "outline", size: "lg" }), styles.action)}><FaPeopleGroup aria-hidden />เข้าร่วมห้อง</Link>
+              <Button variant="outline" aria-expanded={showGames} onClick={() => setShowGames(!showGames)}>เกมที่เล่นได้</Button>
             </div>
+            {showGames && <GameList />}
+            <HomeEntry />
             <p className={styles.hint}><span className={styles.tinyDice}><FaDiceFive aria-hidden /></span> คนละจอ แต่ความสนุกโต๊ะเดียวกัน</p>
           </div>
 
@@ -65,7 +71,7 @@ export default function Home() {
           <ol className={styles.steps}>{steps.map(({ number, title, detail, icon: Icon }) => <li key={number} className={styles.step}><div className={styles.stepTop}><span className={styles.stepNumber}>{number}</span><Icon aria-hidden /></div><h3>{title}</h3><p>{detail}</p></li>)}</ol>
         </section>
       </main>
-      <footer className={styles.footer}><span>เวลาของเพื่อน เริ่มที่โต๊ะนี้</span><Button variant="ghost" size="sm" icon={<FaComments aria-hidden />} onClick={() => setShowFeedbackModal(true)}>แจ้งปัญหา / เพิ่มโจทย์</Button></footer>
+      <footer className={styles.footer}><AgeModal /><span>เวลาของเพื่อน เริ่มที่โต๊ะนี้</span><Button variant="ghost" size="sm" icon={<FaComments aria-hidden />} onClick={() => setShowFeedbackModal(true)}>แจ้งปัญหา / เพิ่มโจทย์</Button></footer>
       {showFeedbackModal && <FeedbackModal isOpen onClose={() => setShowFeedbackModal(false)} />}
     </div>
   );

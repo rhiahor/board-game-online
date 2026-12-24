@@ -58,13 +58,13 @@ export function useRoom(roomId: string): UseRoomResult {
           setError(null);
         } else {
           setRoom(null);
-          setError('Room not found');
+          setError('ไม่พบห้อง');
         }
         setLoading(false);
       },
       (err) => {
         console.error('Error listening to room:', err);
-        setError('Failed to load room data');
+        setError('โหลดข้อมูลห้องไม่ได้');
         setLoading(false);
       }
     );

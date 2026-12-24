@@ -12,7 +12,7 @@ import { Alert, Button } from "@/components/ui";
 import RoomEntryLayout from "@/components/rooms/RoomEntryLayout";
 import { FaArrowRight } from "react-icons/fa6";
 import { getPlayerNameError } from "@/lib/utils/playerName";
-import { resetStorageKeepingAge, savePlayerSession } from "@/lib/utils/playerSession";
+import { savePlayerSession } from "@/lib/utils/playerSession";
 import { fetchJson } from "@/lib/utils/apiClient";
 
 // API Response Types
@@ -117,11 +117,6 @@ export default function CreateRoomPage() {
       return;
     }
 
-    // IMPORTANT: Clear ALL localStorage BEFORE creating room to prevent stale data
-    // BUT preserve user age data so they don't have to re-enter it
-    console.log("🗑️ Clearing all localStorage before creating room...");
-    resetStorageKeepingAge();
-
     // Start loading
     setIsLoading(true);
 
@@ -143,7 +138,7 @@ export default function CreateRoomPage() {
         });
 
         // Save NEW playerId to localStorage
-        savePlayerSession(data.roomId, data.playerId);
+        savePlayerSession(data.roomId, data.playerId, data.code);
 
         console.log("💾 Saved new playerId to localStorage:", data.playerId);
 

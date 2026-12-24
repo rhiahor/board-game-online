@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
-import { saveAge, shouldAskAge } from '@/lib/utils/ageStorage';
+import { useState } from 'react';
+import { saveAge } from '@/lib/utils/ageStorage';
 import { Alert, Button, Heading, Modal, Text } from '@/components/ui';
 import { getErrorMessage } from '@/lib/utils/error';
 
@@ -20,18 +19,6 @@ export default function AgeModal() {
   const [selectedRange, setSelectedRange] = useState('');
   const [error, setError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const pathname = usePathname();
-
-  useEffect(() => {
-    // ไม่แสดง modal ในหน้า admin
-    const isAdminPage = pathname?.startsWith('/admin');
-
-    // ตรวจสอบว่าต้องถามอายุหรือไม่
-    if (!isAdminPage && shouldAskAge()) {
-      setIsOpen(true);
-    }
-  }, [pathname]);
-
   const handleSelectRange = async (range: string) => {
     setSelectedRange(range);
     setError('');
@@ -50,24 +37,22 @@ export default function AgeModal() {
       // รอนิดหนึ่งเพื่อให้เห็น animation
       await new Promise(resolve => setTimeout(resolve, 300));
       setIsOpen(false);
+      setIsSubmitting(false);
     } catch (err) {
       setError(getErrorMessage(err, 'เกิดข้อผิดพลาด'));
       setIsSubmitting(false);
     }
   };
 
-  return (
+  return <>
+    <Button variant="ghost" size="sm" onClick={() => setIsOpen(true)}>แชร์ช่วงอายุ (ไม่บังคับ)</Button>
     <Modal
       open={isOpen}
-      onClose={() => {}}
-      dismissible={false}
+      onClose={() => setIsOpen(false)}
+      dismissible={!isSubmitting}
       ariaLabel="เลือกช่วงอายุ"
       size="md"
-      footer={
-        <Text variant="caption" tone="muted" className="w-full text-center">
-          เราจะถามอีกครั้งในอีก 30 วันข้างหน้า
-        </Text>
-      }
+      footer={<Button variant="outline" disabled={isSubmitting} onClick={() => setIsOpen(false)}>ข้าม</Button>}
     >
       {/* Header */}
       <div className="mb-6 text-center">
@@ -76,9 +61,9 @@ export default function AgeModal() {
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
           </svg>
         </div>
-        <Heading level="h2" className="mb-1 text-center">ยินดีต้อนรับ!</Heading>
+        <Heading level="h2" className="mb-1 text-center">ช่วยเราปรับปรุงเกม</Heading>
         <Text variant="small" tone="muted" className="text-center">
-          กรุณาบอกอายุของคุณเพื่อประสบการณ์ที่ดีที่สุด
+          เล่นได้ทุกเกมโดยไม่ต้องตอบ
         </Text>
       </div>
 
@@ -110,12 +95,12 @@ export default function AgeModal() {
       {/* Info */}
       <div className="mt-4 space-y-2">
         <Text variant="caption" tone="muted" className="text-center">
-          ข้อมูลจะถูกใช้เพื่อปรับปรุงเกมให้เหมาะสมกับทุกวัย
+          เมื่อเลือก เราจะส่งช่วงอายุและข้อมูลอุปกรณ์ เช่น เบราว์เซอร์ ขนาดจอ และเขตเวลา ไปยัง Firebase เพื่อวิเคราะห์การใช้งาน
         </Text>
         <Text variant="caption" tone="subtle" className="text-center">
-          ไม่เชื่อมโยงกับตัวตน • เก็บในเครื่องของคุณ
+          ช่วงอายุจะถูกจำในเครื่องและบันทึกพร้อมคำใบ้ในเกม Ito
         </Text>
       </div>
     </Modal>
-  );
+  </>;
 }
