@@ -1,34 +1,52 @@
 'use client';
 
 import { ask, notify } from "@/components/ui/Notices";
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { LuSearch } from 'react-icons/lu';
+import { Modal } from '@/components/ui';
+import AdminShell, { AdminLoading, Pagination } from '../components/AdminShell';
 import { useFeedback } from '@/lib/hooks/useFeedback';
 import { updateFeedbackStatus, deleteFeedback } from '@/lib/firebase/feedback';
 import { useAdminAuth } from '@/lib/hooks/useAdminAuth';
 import { formatThaiDateTime as formatDate } from '@/lib/utils/date';
-import { FaBug, FaLightbulb, FaCheck, FaEye, FaClock, FaTrash, FaArrowLeft } from 'react-icons/fa';
+import { FaBug, FaLightbulb, FaCheck, FaEye, FaClock, FaTrash } from 'react-icons/fa';
 import type { Feedback } from '@/types/feedback';
 
 type FilterStatus = 'all' | 'pending' | 'reviewed' | 'resolved';
 
 export default function AdminFeedbackPage() {
-  const router = useRouter();
   // Check authentication + auto-logout after 8 hours of inactivity
-  const { user, loading } = useAdminAuth();
+  const { user, loading, logout } = useAdminAuth();
   const { feedbacks, loading: feedbacksLoading } = useFeedback(!!user);
 
   const [filterStatus, setFilterStatus] = useState<FilterStatus>('all');
   const [selectedFeedback, setSelectedFeedback] = useState<Feedback | null>(null);
   const [updating, setUpdating] = useState(false);
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [wide, setWide] = useState(true);
+
+  useEffect(() => {
+    const media = matchMedia('(min-width: 1024px)');
+    const sync = () => setWide(media.matches);
+    sync();
+    media.addEventListener('change', sync);
+    return () => media.removeEventListener('change', sync);
+  }, []);
 
   // Filter feedbacks (แสดงเฉพาะแจ้งปัญหา)
   const filteredFeedbacks = feedbacks
     .filter((feedback) => feedback.type === 'issue')
     .filter((feedback) => {
       if (filterStatus !== 'all' && feedback.status !== filterStatus) return false;
-      return true;
+      const term = search.trim().toLowerCase();
+      return !term || [feedback.subject, feedback.description, feedback.gameName]
+        .some(text => text?.toLowerCase().includes(term));
     });
+  const PAGE_SIZE = 20;
+  const pages = Math.max(1, Math.ceil(filteredFeedbacks.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const visibleFeedbacks = filteredFeedbacks.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
 
   // Handle status update
   const handleStatusUpdate = async (feedbackId: string, status: 'pending' | 'reviewed' | 'resolved') => {
@@ -38,6 +56,7 @@ export default function AdminFeedbackPage() {
       if (selectedFeedback?.id === feedbackId) {
         setSelectedFeedback({ ...selectedFeedback, status });
       }
+      notify('อัปเดตสถานะแล้ว', true);
     } catch {
       notify('เกิดข้อผิดพลาดในการอัพเดทสถานะ');
     } finally {
@@ -47,7 +66,8 @@ export default function AdminFeedbackPage() {
 
   // Handle delete
   const handleDelete = async (feedbackId: string) => {
-    if (!await ask('ลบความคิดเห็นนี้ถาวรใช่ไหม?', 'ลบความคิดเห็น')) return;
+    const subject = feedbacks.find(f => f.id === feedbackId)?.subject;
+    if (!await ask(`ลบรายการ “${subject || 'นี้'}” ถาวร กู้คืนไม่ได้`, 'ลบรายการ')) return;
 
     setUpdating(true);
     try {
@@ -55,6 +75,7 @@ export default function AdminFeedbackPage() {
       if (selectedFeedback?.id === feedbackId) {
         setSelectedFeedback(null);
       }
+      notify('ลบรายการแล้ว', true);
     } catch {
       notify('เกิดข้อผิดพลาดในการลบ feedback');
     } finally {
@@ -81,114 +102,11 @@ export default function AdminFeedbackPage() {
     return type === 'issue' ? <FaBug className="text-red-500" /> : <FaLightbulb className="text-blue-500" />;
   };
 
-  if (loading || feedbacksLoading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-900 text-xl">กำลังโหลด...</div>
-      </div>
-    );
-  }
+  if (loading || feedbacksLoading) return <AdminLoading />;
 
   if (!user) return null;
 
-  return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={() => router.push('/admin')}
-              className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
-            >
-              <FaArrowLeft className="text-gray-600" />
-            </button>
-            <h1 className="text-2xl font-bold text-gray-900">จัดการ Feedback</h1>
-          </div>
-        </div>
-      </div>
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Filters */}
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-6 mb-6">
-          {/* Status Filter */}
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">กรองตามสถานะ</label>
-            <select
-              value={filterStatus}
-              onChange={(e) => setFilterStatus(e.target.value as FilterStatus)}
-              className="w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
-              <option value="all">ทั้งหมด</option>
-              <option value="pending">รอดำเนินการ</option>
-              <option value="reviewed">ตรวจสอบแล้ว</option>
-              <option value="resolved">เสร็จสิ้น</option>
-            </select>
-          </div>
-
-          {/* Stats */}
-          <div className="mt-4 pt-4 border-t border-gray-200">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-              <div>
-                <div className="text-2xl font-bold text-gray-900">{feedbacks.filter(f => f.type === 'issue').length}</div>
-                <div className="text-sm text-gray-600">ทั้งหมด</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-yellow-600">{feedbacks.filter(f => f.type === 'issue' && f.status === 'pending').length}</div>
-                <div className="text-sm text-gray-600">รอดำเนินการ</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-blue-600">{feedbacks.filter(f => f.type === 'issue' && f.status === 'reviewed').length}</div>
-                <div className="text-sm text-gray-600">ตรวจสอบแล้ว</div>
-              </div>
-              <div>
-                <div className="text-2xl font-bold text-green-600">{feedbacks.filter(f => f.type === 'issue' && f.status === 'resolved').length}</div>
-                <div className="text-sm text-gray-600">เสร็จสิ้น</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Feedback List */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* List */}
-          <div className="space-y-4">
-            {filteredFeedbacks.length === 0 ? (
-              <div className="bg-white rounded-lg shadow border border-gray-200 p-12 text-center">
-                <p className="text-gray-600">ไม่มี feedback</p>
-              </div>
-            ) : (
-              filteredFeedbacks.map((feedback) => (
-                <div
-                  key={feedback.id}
-                  onClick={() => setSelectedFeedback(feedback)}
-                  className={`bg-white rounded-lg shadow border-2 p-4 cursor-pointer transition-all hover:shadow-md ${
-                    selectedFeedback?.id === feedback.id ? 'border-blue-500' : 'border-gray-200'
-                  }`}
-                >
-                  <div className="flex items-start gap-3">
-                    <div className="text-2xl mt-1">{getTypeIcon(feedback.type)}</div>
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center justify-between mb-2">
-                        <h3 className="font-semibold text-gray-900 truncate">{feedback.subject}</h3>
-                        {getStatusBadge(feedback.status || 'pending')}
-                      </div>
-                      <p className="text-sm text-gray-600 mb-2 line-clamp-2">{feedback.description}</p>
-                      <div className="flex items-center gap-4 text-xs text-gray-500">
-                        <span>เกม: {feedback.gameName}</span>
-                        <span>•</span>
-                        <span>{formatDate(feedback.createdAt)}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
-
-          {/* Detail View */}
-          <div className="sticky top-24 h-fit">
-            {selectedFeedback ? (
+  const detailView = selectedFeedback ? (
               <div className="bg-white rounded-lg shadow border border-gray-200 p-6">
                 <div className="flex items-start gap-3 mb-4">
                   <div className="text-3xl">{getTypeIcon(selectedFeedback.type)}</div>
@@ -256,10 +174,107 @@ export default function AdminFeedbackPage() {
               <div className="bg-white rounded-lg shadow border border-gray-200 p-12 text-center">
                 <p className="text-gray-600">เลือก feedback เพื่อดูรายละเอียด</p>
               </div>
+            );
+
+  return (
+    <AdminShell title="แจ้งปัญหา" user={user} onLogout={logout}>
+      <div>
+        {/* Filters */}
+        <div className="bg-white rounded-lg shadow border border-gray-200 p-4 sm:p-6 mb-6">
+          <div className="grid gap-3 sm:grid-cols-2">
+          <label className="relative block self-end">
+            <span className="sr-only">ค้นหา</span>
+            <LuSearch aria-hidden className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400" />
+            <input type="search" value={search} onChange={e => { setSearch(e.target.value); setPage(1); }} placeholder="ค้นหาหัวข้อ รายละเอียด หรือเกม"
+              className="min-h-11 w-full rounded-lg border border-gray-300 pl-9 pr-3 text-base focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </label>
+          {/* Status Filter */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">กรองตามสถานะ</label>
+            <select
+              value={filterStatus}
+              onChange={(e) => { setFilterStatus(e.target.value as FilterStatus); setPage(1); }}
+              className="min-h-11 w-full px-4 py-2 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            >
+              <option value="all">ทั้งหมด</option>
+              <option value="pending">รอดำเนินการ</option>
+              <option value="reviewed">ตรวจสอบแล้ว</option>
+              <option value="resolved">เสร็จสิ้น</option>
+            </select>
+          </div>
+          </div>
+
+          {/* Stats */}
+          <div className="mt-4 pt-4 border-t border-gray-200">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+              <div>
+                <div className="text-2xl font-bold text-gray-900">{feedbacks.filter(f => f.type === 'issue').length}</div>
+                <div className="text-sm text-gray-600">ทั้งหมด</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-yellow-600">{feedbacks.filter(f => f.type === 'issue' && f.status === 'pending').length}</div>
+                <div className="text-sm text-gray-600">รอดำเนินการ</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-blue-600">{feedbacks.filter(f => f.type === 'issue' && f.status === 'reviewed').length}</div>
+                <div className="text-sm text-gray-600">ตรวจสอบแล้ว</div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold text-green-600">{feedbacks.filter(f => f.type === 'issue' && f.status === 'resolved').length}</div>
+                <div className="text-sm text-gray-600">เสร็จสิ้น</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Feedback List */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* List */}
+          <div className="space-y-4">
+            {filteredFeedbacks.length === 0 ? (
+              <div className="bg-white rounded-lg shadow border border-gray-200 p-12 text-center">
+                <p className="text-gray-600">ไม่มี feedback</p>
+              </div>
+            ) : (
+              visibleFeedbacks.map((feedback) => (
+                <button
+                  type="button"
+                  key={feedback.id}
+                  onClick={() => setSelectedFeedback(feedback)}
+                  className={`block w-full text-left bg-white rounded-lg shadow border-2 p-4 cursor-pointer transition-all hover:shadow-md ${
+                    selectedFeedback?.id === feedback.id ? 'border-blue-500' : 'border-gray-200'
+                  }`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="text-2xl mt-1">{getTypeIcon(feedback.type)}</div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center justify-between mb-2">
+                        <h3 className="font-semibold text-gray-900 truncate">{feedback.subject}</h3>
+                        {getStatusBadge(feedback.status || 'pending')}
+                      </div>
+                      <p className="text-sm text-gray-600 mb-2 line-clamp-2">{feedback.description}</p>
+                      <div className="flex items-center gap-4 text-xs text-gray-500">
+                        <span>เกม: {feedback.gameName}</span>
+                        <span>•</span>
+                        <span>{formatDate(feedback.createdAt)}</span>
+                      </div>
+                    </div>
+                  </div>
+                </button>
+              ))
             )}
+            <Pagination page={current} pages={pages} onChange={setPage} />
+          </div>
+
+          {/* Detail View */}
+          <div className="sticky top-24 hidden h-fit lg:block">
+            {detailView}
           </div>
         </div>
       </div>
-    </div>
+      <Modal open={!wide && !!selectedFeedback} onClose={() => setSelectedFeedback(null)} title="รายละเอียด" size="lg">
+        {detailView}
+      </Modal>
+    </AdminShell>
   );
 }

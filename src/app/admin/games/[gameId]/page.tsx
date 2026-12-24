@@ -1,5 +1,7 @@
 'use client';
 
+import AdminShell, { AdminLoading } from '../../components/AdminShell';
+
 import { notify } from "@/components/ui/Notices";
 import { useState, useEffect } from 'react';
 import { useRouter, useParams } from 'next/navigation';
@@ -24,7 +26,7 @@ export default function GameManagementPage() {
   const gameId = params.gameId as string;
 
   // Check authentication + auto-logout after 8 hours of inactivity
-  const { user, loading } = useAdminAuth();
+  const { user, loading, logout } = useAdminAuth();
   const [game, setGame] = useState<Game | null>(null);
   const [minPlayer, setMinPlayer] = useState<number>(1);
   const [maxPlayer, setMaxPlayer] = useState<number>(1);
@@ -89,11 +91,7 @@ export default function GameManagementPage() {
   };
 
   if (loading || !game) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-900 text-xl">กำลังโหลด...</div>
-      </div>
-    );
+    return <AdminLoading />;
   }
 
   if (!user) {
@@ -101,33 +99,9 @@ export default function GameManagementPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation Bar */}
-      <div className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center h-16 min-w-0">
-            <button
-              onClick={() => router.push('/admin')}
-              className="mr-2 sm:mr-4 text-gray-600 hover:text-gray-900 inline-flex items-center flex-shrink-0"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-              </svg>
-            </button>
-            <div className="w-8 h-8 bg-slate-700 rounded flex items-center justify-center flex-shrink-0">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-              </svg>
-            </div>
-            <h1 className="ml-2 sm:ml-3 text-sm sm:text-xl font-semibold text-gray-900 truncate">
-              <span className="hidden sm:inline">จัดการเกม: </span>{game.name}
-            </h1>
-          </div>
-        </div>
-      </div>
-
+    <AdminShell title={game.name} back="/admin" user={user} onLogout={logout}>
       {/* Main Content */}
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-8">
+      <div className="max-w-4xl">
         {/* Game Info Card */}
         <div className="bg-white rounded-lg shadow border border-gray-200 p-4 sm:p-6 mb-4 sm:mb-6">
           <div className="flex flex-col sm:flex-row items-start gap-4 sm:gap-6">
@@ -252,6 +226,6 @@ export default function GameManagementPage() {
           </div>
         )}
       </div>
-    </div>
+    </AdminShell>
   );
 }

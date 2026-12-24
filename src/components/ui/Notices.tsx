@@ -67,7 +67,7 @@ export default function Notices() {
         <Button variant="outline" onClick={() => finish(false)}>ยกเลิก</Button>
         <Button onClick={() => finish(true)}>{prompt?.action}</Button>
       </>}>
-      <p className="break-words">{prompt?.message}</p>
+      <p className="whitespace-pre-line break-words">{prompt?.message}</p>
     </Modal>
   </>;
 }

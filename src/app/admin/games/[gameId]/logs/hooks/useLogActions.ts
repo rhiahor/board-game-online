@@ -52,7 +52,7 @@ export function useLogActions(refresh: () => void) {
         setEditingLog(null);
         setEditedAnswer("");
       } else {
-        notify('แก้ไขคำใบ้ไม่ได้ ลองอีกครั้งก่อนเริ่มโหวต');
+        notify('แก้ไขคำตอบไม่สำเร็จ ลองอีกครั้ง');
       }
     } catch {
       notify('เกิดข้อผิดพลาดในการแก้ไขคำตอบ');

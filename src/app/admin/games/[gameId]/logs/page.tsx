@@ -1,7 +1,9 @@
 "use client";
 
+import AdminShell, { AdminLoading } from "../../../components/AdminShell";
+
 import { useState } from "react";
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { getDoc } from "firebase/firestore";
 import { gameRef } from "@/lib/firebase/refs";
 import { useItoQuestions } from "@/lib/hooks/useItoGameLogs";
@@ -23,14 +25,13 @@ import { DeleteConfirmModal } from "./components/modals/DeleteConfirmModal";
 import { DeleteTestLogsModal } from "./components/modals/DeleteTestLogsModal";
 
 export default function ItoGameLogsPage() {
-  const router = useRouter();
   const params = useParams();
   const gameId = params?.gameId as string;
 
   const [gameName, setGameName] = useState<string>("Game");
 
   // Auth check + auto-logout after 8 hours of inactivity
-  const { user, loading } = useAdminAuth(async () => {
+  const { user, loading, logout } = useAdminAuth(async () => {
     // Fetch game name
     try {
       const gameSnap = await getDoc(gameRef(gameId));
@@ -52,11 +53,7 @@ export default function ItoGameLogsPage() {
 
   if (user && filters.error) return <p role="alert">โหลดประวัติไม่สำเร็จ โปรดลองรีเฟรชหน้า</p>;
   if (loading || filters.loading) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="text-gray-900 text-xl">กำลังโหลด...</div>
-      </div>
-    );
+    return <AdminLoading />;
   }
 
   if (!user) {
@@ -64,30 +61,9 @@ export default function ItoGameLogsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Top Navigation Bar */}
-      <div className="bg-white border-b border-gray-200 shadow-sm sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => router.push(`/admin/games/${gameId}`)}
-                className="text-gray-600 hover:text-gray-900"
-              >
-                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-                </svg>
-              </button>
-              <h1 className="text-xl font-semibold text-gray-900">
-                {gameName} Logs
-              </h1>
-            </div>
-          </div>
-        </div>
-      </div>
-
+    <AdminShell title={`${gameName} · ประวัติการเล่น`} back={`/admin/games/${gameId}`} user={user} onLogout={logout}>
       {/* Main Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div>
         {/* Filters Section */}
         {failed && <p role="alert">โหลดชื่อโจทย์ไม่สำเร็จ</p>}
         <LogFilters
@@ -215,6 +191,6 @@ export default function ItoGameLogsPage() {
         onClose={() => actions.setShowDeleteTestConfirm(false)}
         onConfirm={() => actions.handleDeleteAllTestLogs(testLogsCount)}
       />
-    </div>
+    </AdminShell>
   );
 }
