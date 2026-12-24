@@ -34,3 +34,8 @@ export const STATUS_TABS = {
 export type ItoPhase = typeof ITO_PHASES[keyof typeof ITO_PHASES];
 export type ItoStatus = typeof ITO_STATUS[keyof typeof ITO_STATUS];
 export type StatusTab = typeof STATUS_TABS[keyof typeof STATUS_TABS];
+
+export const REVEAL_SECONDS = 10;
+
+// Only games with a mounted game renderer can be started or replayed.
+export const PLAYABLE_GAME_IDS: readonly string[] = [ITO_GAME_ID];

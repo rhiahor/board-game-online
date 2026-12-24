@@ -7,7 +7,8 @@ import { usePlayers } from "@/lib/hooks/usePlayers";
 import { useGames } from "@/lib/hooks/useGames";
 import { Alert, Button, Card, Heading, PageShell, Spinner } from "@/components/ui";
 import LobbyView from "@/components/lobby/LobbyView";
-import { kickPlayer, toggleReady, leaveRoom } from "@/lib/firebase/firestore";
+import { removeMember } from "@/lib/firebase/roomActions";
+import { toggleReady } from "@/lib/firebase/firestore";
 import { clearRoomPlayerId, getRoomPlayerId } from "@/lib/utils/playerSession";
 import { fetchJson } from "@/lib/utils/apiClient";
 import { getErrorMessage } from "@/lib/utils/error";
@@ -48,14 +49,14 @@ export default function LobbyPage({ params }: LobbyPageProps) {
   // Redirect to game when room status changes to 'playing'
   useEffect(() => {
     if (room?.status === "playing") {
-      router.push(`/game/${roomId}`);
+      router.replace(`/game/${roomId}`);
     }
   }, [room?.status, roomId, router]);
 
   // Check if current player was kicked (not in players list anymore)
   useEffect(() => {
     // Wait until we have players data and not loading
-    if (playersLoading || !confirmed) {
+    if (playersLoading || !confirmed || actionLoading) {
       return;
     }
 
@@ -87,7 +88,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     if (!playerId && !playersLoading) {
       router.push("/join-room");
     }
-  }, [confirmed, playerId, players, playersLoading, roomId, router]);
+  }, [actionLoading, confirmed, playerId, players, playersLoading, roomId, router]);
 
   // Copy room code to clipboard
   const handleCopyCode = async () => {
@@ -168,7 +169,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
   const handleKick = async (playerIdToKick: string, playerName: string) => {
     if (!confirm(`ต้องการเตะ ${playerName} ออกจากห้องหรือไม่?`)) return;
 
-    await runAction(() => kickPlayer(roomId, playerIdToKick));
+    if (playerId) await runAction(() => removeMember(roomId, playerIdToKick, playerId));
   };
 
   // Handle Toggle Ready
@@ -185,7 +186,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
 
     await runAction(
       async () => {
-        await leaveRoom(roomId, playerId);
+        await removeMember(roomId, playerId, playerId);
         clearRoomPlayerId(roomId);
         router.push("/");
       },

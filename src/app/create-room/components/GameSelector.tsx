@@ -3,7 +3,7 @@
 import { LuInfo } from 'react-icons/lu';
 import { Game } from '@/types';
 import { ITO_GAME_ID } from '@/constants/ito';
-import { Alert, Button, Select, Spinner, Text } from '@/components/ui';
+import { Alert, Button, Spinner, Text } from '@/components/ui';
 
 interface GameSelectorProps {
   games: Game[];
@@ -49,24 +49,22 @@ export default function GameSelector({
           <Alert tone="danger">{gamesError}</Alert>
         </div>
       ) : (
-        <Select
-          id="gameId"
-          label="เลือกเกม *"
-          value={selectedGameId}
-          onChange={(e) => onChange(e.target.value)}
-          disabled={disabled || games.length === 0}
-          error={error || undefined}
-        >
-          <option value="">-- เลือกเกม --</option>
-          {games.map((game) => (
-            <option key={game.id} value={game.id}>
-              {game.name} ({game.minPlayer}-{game.maxPlayer} คน)
-            </option>
+        <fieldset disabled={disabled} className="space-y-2">
+          <legend className="mb-2 font-semibold">เลือกเกม</legend>
+          {!games.length && <Text>ยังไม่มีเกมเปิดให้เล่น</Text>}
+          {games.map(game => (
+            <label key={game.id} className={"flex cursor-pointer items-start gap-3 rounded-xl border-2 border-ink p-4 " +
+              (selectedGameId === game.id ? "bg-primary text-primary-on" : "bg-surface")}>
+              <input type="radio" className="mt-1 h-5 w-5 accent-black" name="game" value={game.id}
+                checked={selectedGameId === game.id} onChange={() => onChange(game.id)} />
+              <span><strong>{game.name}</strong> · {game.minPlayer}–{game.maxPlayer} คน
+                <span className="block text-small">{game.id === ITO_GAME_ID ? "ใบ้คำให้เพื่อนทาย แล้วช่วยกันเรียงเลขจากน้อยไปมาก" : game.description}</span>
+              </span>
+            </label>
           ))}
-        </Select>
+        </fieldset>
       )}
-      {/* Error is shown by Select; keep it visible for loading/gamesError states too */}
-      {error && (loading || gamesError) && (
+      {error && (
         <Text variant="caption" className="mt-1.5">
           {error}
         </Text>

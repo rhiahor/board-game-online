@@ -13,8 +13,8 @@ const SYSTEM_STEPS = [
   'ระบบจะสุ่มโจทย์ให้แต่ละด่าน',
   'ผู้เล่นแต่ละคนจะได้รับตัวเลขแบบสุ่ม (1-100)',
   'พิมพ์คำตอบของคุณในช่องที่กำหนด',
-  'เมื่อทุกคนส่งคำตอบแล้ว กดปุ่ม "เรียงลำดับ" เพื่อจัดเรียง',
-  'ระบบจะตรวจสอบความถูกต้อง และเปิดเผยตัวเลขจริง',
+  'เมื่อส่งครบ ให้คุยกัน แตะคำใบ้ที่คิดว่าเลขน้อยที่สุด แล้วกดยืนยันโหวต',
+  'ระบบเปิดเลขที่ทีมเลือก ถ้าข้ามเลขที่น้อยกว่า จะเสียหัวใจเลขละ 1 ดวง',
 ];
 
 export default function RulesModal({ isOpen, onClose, gameName }: RulesModalProps) {
@@ -26,7 +26,7 @@ export default function RulesModal({ isOpen, onClose, gameName }: RulesModalProp
       size="lg"
       footer={
         <Button fullWidth onClick={onClose}>
-          เข้าใจแล้ว เริ่มเล่นเลย!
+          เข้าใจแล้ว
         </Button>
       }
     >
@@ -95,7 +95,7 @@ export default function RulesModal({ isOpen, onClose, gameName }: RulesModalProp
           <ul className="list-inside list-disc space-y-2 text-small md:text-body">
             <li>ใช้จินตนาการและความคิดสร้างสรรค์ในการบรรยาย</li>
             <li>ถามคำถามซึ่งกันและกันเพื่อเปรียบเทียบ</li>
-            <li>อย่าเพิ่งเรียงลำดับก่อนที่ทุกคนจะส่งคำตอบ</li>
+            <li>ตัวอย่าง ถ้าเปิด 45 ก่อน 12 และ 30 จะเสีย 2 ดวง</li>
             <li>ใช้เวลาพูดคุยและวางแผนร่วมกัน</li>
             <li><strong>สนุกสนานและสร้างสรรค์!</strong> นี่คือเกมสังคมที่ต้องการความร่วมมือ</li>
           </ul>

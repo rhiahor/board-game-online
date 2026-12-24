@@ -70,6 +70,8 @@ export interface ItoGameState {
   lastRevealResult?: {
     number: number;      // เลขที่โหวต
     isCorrect: boolean;  // ถูกหรือผิด
+    skippedNumbers?: number[];
+    autoRevealed?: boolean;
     heartsLost: number;  // จำนวนหัวใจที่เสีย
     newHearts: number;   // จำนวนหัวใจที่เหลือหลังเปิด
   } | null;

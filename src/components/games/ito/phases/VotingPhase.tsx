@@ -40,6 +40,7 @@ type ItoVote = {
 };
 
 interface VotingPhaseProps {
+  hidden: boolean;
   myAnswers: ItoPlayerAnswerWithIndex[];
   playerAnswers: ItoPlayerAnswer[];
   votes: ItoVote[];
@@ -59,6 +60,7 @@ interface VotingPhaseProps {
 }
 
 export default function VotingPhase({
+  hidden,
   myAnswers,
   playerAnswers,
   votes,
@@ -227,7 +229,7 @@ export default function VotingPhase({
                 variant={selectionIsMyVote ? "outline" : "primary"}
                 loading={submitting}
                 onClick={handleSubmitVote}
-                disabled={!selectedAnswerId || selectionIsMyVote || submitting}
+                disabled={!selectedOption || selectionIsMyVote || submitting}
                 icon={selectionIsMyVote ? <LuCheck aria-hidden /> : undefined}
               >
                 {confirmLabel}
@@ -278,7 +280,7 @@ export default function VotingPhase({
                 >
                   <div className="flex items-center gap-2.5">
                     <span className="flex h-10 min-w-[2.75rem] shrink-0 items-center justify-center rounded-sm border-2 border-ink bg-primary px-1.5 font-number text-h2 font-bold tabular-nums text-primary-on">
-                      {ans.number}
+                      {hidden ? "••" : ans.number}
                     </span>
                     {!isEditing ? (
                       <>
@@ -291,7 +293,7 @@ export default function VotingPhase({
                           className="shrink-0 px-2"
                           onClick={() => setEditing((prev) => [...prev, ans.answerIndex])}
                           icon={<LuPencil aria-hidden />}
-                          aria-label={`แก้ไขคำใบ้ของเลข ${ans.number}`}
+                          aria-label={`แก้ไขคำใบ้ของเลข ${hidden ? "ลับ" : ans.number}`}
                         />
                       </>
                     ) : (
@@ -305,8 +307,8 @@ export default function VotingPhase({
                     <div className="mt-2">
                       <Textarea
                         rows={2}
-                        aria-label={`คำใบ้สำหรับเลข ${ans.number}`}
-                        placeholder={`คำใบ้สำหรับเลข ${ans.number}...`}
+                        aria-label={`คำใบ้สำหรับเลข ${hidden ? "ลับ" : ans.number}`}
+                        placeholder={`คำใบ้สำหรับเลข ${hidden ? "ลับ" : ans.number}...`}
                         value={value}
                         onChange={(e) =>
                           setAnswers({ ...answers, [ans.answerIndex]: e.target.value })

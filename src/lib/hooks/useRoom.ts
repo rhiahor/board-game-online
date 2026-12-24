@@ -47,6 +47,7 @@ export function useRoom(roomId: string): UseRoomResult {
             gameType: data.gameType, // Game name for display
             gameSessionId: data.gameSessionId, // Game session ID
             hostId: data.hostId,
+            hostSeenAt: data.hostSeenAt?.toMillis(),
             status: data.status,
             maxPlayers: data.maxPlayers,
             currentPlayers: data.currentPlayers,

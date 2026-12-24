@@ -1,5 +1,9 @@
 "use client";
 
+import { useState } from "react";
+import HostControls from "@/components/rooms/HostControls";
+import RulesModal from "@/app/create-room/components/RulesModal";
+import { ITO_GAME_ID } from "@/constants/ito";
 import Invite from "@/components/rooms/Invite";
 import { FaArrowRight, FaCheck, FaClock, FaCrown, FaGamepad, FaPeopleGroup, FaPlus } from "react-icons/fa6";
 import { LuCheck, LuCopy, LuPencil, LuX } from "react-icons/lu";
@@ -36,6 +40,8 @@ interface LobbyViewProps {
 }
 
 export default function LobbyView({ room, players, selectedGame, playerId, isHost, canStartGame, minPlayers, copied, busy, error, settings, onCopy, onLeave, onStart, onReady, onKick }: LobbyViewProps) {
+  const [rules, setRules] = useState(false);
+  const waiting = players.filter(p => !p.isHost && !p.isReady).map(p => p.name);
   const isReady = Boolean(players.find(player => player.id === playerId)?.isReady);
   const maxAllowedPlayers = selectedGame?.maxPlayer || 10;
   const settingsValid = Number.isFinite(settings.value) && settings.value >= room.currentPlayers && settings.value <= maxAllowedPlayers;
@@ -45,7 +51,7 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
   const waitingMessage = room.currentPlayers < minPlayers
     ? `ชวนเพื่อนเพิ่มอีก ${minPlayers - room.currentPlayers} คน ก็ครบขั้นต่ำแล้ว`
     : !canStartGame
-      ? "รอเพื่อนทุกคนกดพร้อม แล้วเริ่มสนุกได้เลย"
+      ? waiting.length ? "รอ " + waiting.join(" · ") + " กดพร้อม" : "กำลังตรวจสอบความพร้อม"
       : isHost ? "ทุกคนพร้อมแล้ว เริ่มความสนุกได้เลย!" : "ทุกคนพร้อมแล้ว รอหัวห้องเริ่มเกม";
   const playerHint = isReady ? "พร้อมแล้ว รอหัวห้องเริ่มเกม" : "กดพร้อม เพื่อบอกเพื่อนว่าคุณพร้อมเล่น";
 
@@ -60,6 +66,10 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
           <h1 id="lobby-title">โต๊ะนี้<span>รอเพื่อนอยู่</span></h1>
           <p>แชร์รหัส ชวนเพื่อนเข้ามา แล้วเตรียมสนุกไปด้วยกัน</p>
           <span className={styles.gameTag}><FaGamepad aria-hidden />{selectedGame?.name || room.gameType || "เกม"}</span>
+          {room.gameId === ITO_GAME_ID && <>
+            <Button className="mt-2" variant="outline" onClick={() => setRules(true)}>ดูวิธีเล่นและตัวอย่าง</Button>
+            <RulesModal isOpen={rules} gameName={selectedGame?.name || "Ito"} onClose={() => setRules(false)} />
+          </>}
         </div>
         <div className={styles.invite}>
           <div className={styles.ticketLabel}><FaPeopleGroup aria-hidden /><span>รหัสชวนเพื่อน</span><span className={styles.ticketMark}>ROOM PASS</span></div>
@@ -106,6 +116,7 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
                 </div>
               </li>)}
           </ul>
+          {playerId && room.status === "waiting" && <HostControls room={room} playerId={playerId} players={players} />}
           {openSeats > 0 && <div className={styles.emptySeat}><span><FaPlus aria-hidden /></span><div><strong>ยังมีที่ว่างอีก {openSeats} ที่</strong><p>ส่งรหัสห้อง ชวนเพื่อนมานั่งด้วยกัน</p></div></div>}
         </section>
 
@@ -124,7 +135,7 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
           <div className={styles.actionDock}>
             <p className={styles.dockStatus}>
               <strong>{readyCount}/{players.length} คนพร้อม</strong>
-              <span>{isHost ? waitingMessage : playerHint}</span>
+              <span>{isHost ? "เช็กความพร้อมของทุกคน" : playerHint}</span>
             </p>
             {isHost ? (
               <Button size="lg" fullWidth onClick={onStart} disabled={!canStartGame || busy} loading={busy}>

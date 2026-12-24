@@ -10,6 +10,7 @@ export interface Room {
   gameType?: string; // Game name for display
   gameSessionId?: string; // Reference to game_sessions collection
   hostId: string;
+  hostSeenAt?: number;
   status: 'waiting' | 'playing' | 'finished';
   maxPlayers: number;
   currentPlayers: number;

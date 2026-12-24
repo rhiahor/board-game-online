@@ -6,7 +6,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { collection, doc, setDoc, serverTimestamp, query, where, getDocs, updateDoc, increment } from 'firebase/firestore';
+import { collection, doc, runTransaction, serverTimestamp, query, where, getDocs, increment } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
 import { roomPlayersRef, roomRef } from '@/lib/firebase/refs';
 import { createPlayerData } from '@/lib/firebase/firestore';
@@ -66,14 +66,16 @@ export async function POST(request: NextRequest) {
 
     const playerData = createPlayerData(playerId, playerName, false);
 
-    // Save player to Firestore
-    await setDoc(playerDoc, playerData);
-
-    // Update room's currentPlayers count
-    await updateDoc(roomRef(roomId), {
-      currentPlayers: increment(1),
-      updatedAt: serverTimestamp(),
+    const failure = await runTransaction(db, async tx => {
+      const ref = roomRef(roomId);
+      const current = await tx.get(ref);
+      if (!current.exists() || current.get('status') !== 'waiting') return 'เกมเริ่มแล้วหรือห้องปิดแล้ว';
+      if (current.get('currentPlayers') >= current.get('maxPlayers')) return 'ห้องเต็มแล้ว';
+      tx.set(playerDoc, playerData);
+      tx.update(ref, { currentPlayers: increment(1), updatedAt: serverTimestamp() });
+      return null;
     });
+    if (failure) return apiError(failure, 409);
 
     // Return success response
     return NextResponse.json({

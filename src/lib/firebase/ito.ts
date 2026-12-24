@@ -26,7 +26,7 @@ import {
 } from 'firebase/firestore';
 import { createQuestionPool } from './questionPool';
 import { db } from './config';
-import { gameSessionRef, roomRef, sessionSubcollectionRef, sessionSubdocRef } from './refs';
+import { gameSessionRef, roomRef, roomPlayerRef, sessionSubcollectionRef, sessionSubdocRef } from './refs';
 import type { ItoGamePhase, ItoGameState, ItoPlayerAnswer, ItoQuestion } from '@/types/ito';
 import { ITO_GAME_ID } from '@/constants/ito';
 import { getAge } from '@/lib/utils/ageStorage';
@@ -265,7 +265,7 @@ export async function startNextLevel(
       totalRounds: totalNumbers,
       questionId: question.id,
       questionText: question.questionsTH,
-      questionCreatedBy: question.createdBy, // เพิ่มผู้สร้างโจทย์
+      questionCreatedBy: question.createdBy ?? "", // เพิ่มผู้สร้างโจทย์
       phase: 'writing', // เริ่มที่ Writing Phase ไม่มี timer
       phaseEndTime: null, // ไม่ตั้ง timer ในช่วง Writing Phase
       revealedNumbers: [],
@@ -322,7 +322,8 @@ export async function initializeItoGame(
   sessionId: string,
   roomId: string,
   playerIds: string[],
-  playerNames: { [playerId: string]: string }
+  playerNames: { [playerId: string]: string },
+  hostId: string
 ): Promise<{ gameState: ItoGameState; playerAnswers: ItoPlayerAnswer[] } | null> {
   try {
     console.log('🎮 [initializeItoGame] Starting initialization:', {
@@ -354,16 +355,16 @@ export async function initializeItoGame(
       const sessionRef = gameSessionRef(sessionId);
       const playerAnswersRef = sessionSubcollectionRef(sessionId, 'player_answers');
 
-      // อ่านเพื่อเช็คว่ามี player_answers อยู่แล้วหรือไม่
-      const existingAnswersSnapshot = await getDocs(playerAnswersRef);
-
-      if (!existingAnswersSnapshot.empty) {
-        console.warn('⚠️ [initializeItoGame] Player answers already exist, aborting transaction:', {
-          sessionId,
-          existingCount: existingAnswersSnapshot.docs.length,
-        });
-        return null; // Abort - มี player answers อยู่แล้ว
-      }
+      // Publish the session and the room pointer together, only if the
+      // roster is still ready and the same host still owns the room.
+      const ref = roomRef(roomId);
+      const room = await transaction.get(ref);
+      if (room.get('status') !== 'waiting' || room.get('hostId') !== hostId ||
+          room.get('gameId') !== ITO_GAME_ID || room.get('currentPlayers') !== playerIds.length ||
+          !playerIds.includes(hostId)) return null;
+      const roster = await Promise.all(playerIds.map(id => transaction.get(roomPlayerRef(roomId, id))));
+      if (roster.some(p => !p.exists() || (p.id !== hostId && !p.get('isReady')))) return null;
+      if (new Set(numbers).size !== totalNumbers) return null;
 
       // สร้าง Game State
       const gameState: ItoGameState = {
@@ -377,7 +378,7 @@ export async function initializeItoGame(
         totalRounds: totalNumbers,
         questionId: question.id,
         questionText: question.questionsTH,
-        questionCreatedBy: question.createdBy, // เพิ่มผู้สร้างโจทย์
+        questionCreatedBy: question.createdBy ?? "", // เพิ่มผู้สร้างโจทย์
         phase: 'writing', // เริ่มที่ Writing Phase ไม่มี timer
         phaseEndTime: undefined, // ไม่ตั้ง timer ในช่วง Writing Phase
         revealedNumbers: [],
@@ -390,8 +391,10 @@ export async function initializeItoGame(
       const playerAnswers = buildPlayerAnswers(playerIds, playerNames, numbers, numbersPerPlayer);
 
       // อัปเดต game state
-      transaction.update(sessionRef, {
+      transaction.update(ref, { status: 'playing', gameSessionId: sessionId, updatedAt: serverTimestamp() });
+      transaction.set(sessionRef, {
         ...gameState,
+        gameType: room.get('gameType') || 'Ito',
         startedAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
         phaseEndTime: null, // ไม่ตั้ง timer ในช่วง Writing Phase
@@ -426,17 +429,6 @@ export async function initializeItoGame(
       question: question.questionsTH,
       playerCount: playerIds.length,
     });
-
-    // Validation: ตรวจสอบว่าเลขซ้ำหรือไม่หลังบันทึกเสร็จ
-    const validation = await validateUniqueNumbers(sessionId);
-    if (!validation.isValid) {
-      console.error('❌❌❌ CRITICAL: Duplicate numbers detected after initialization!', validation);
-      // ลบข้อมูลที่สร้างแล้วเริ่มใหม่
-      await cleanupPlayerAnswers(sessionId);
-      throw new Error('Duplicate numbers detected - cleaned up and aborting');
-    }
-
-    console.log('✅ Validation passed: All numbers are unique', validation);
 
     return result;
   } catch (error) {
@@ -1109,6 +1101,8 @@ export async function revealAndCheck(
       lastRevealResult: {
         number: selectedNumber,
         isCorrect,
+        skippedNumbers,
+        autoRevealed: remainingAfterReveal.length === 1 && newHearts > 0,
         heartsLost,
         newHearts,
       },

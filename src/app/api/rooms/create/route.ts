@@ -91,6 +91,7 @@ export async function POST(request: NextRequest) {
       gameId: gameId, // Store selected game ID
       gameType: gameData.name || 'Unknown Game', // Store game name for display
       hostId: playerId,
+      hostSeenAt: serverTimestamp(),
       status: 'waiting',
       maxPlayers: maxPlayers,
       currentPlayers: 1,

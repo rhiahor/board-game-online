@@ -9,9 +9,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import {
   doc,
   getDoc,
-  setDoc,
-  updateDoc,
-  serverTimestamp,
   collection,
   query,
   orderBy,
@@ -72,6 +69,9 @@ export async function POST(
     }
 
     const gameInfo = gameSnap.data();
+    if (roomData.gameId !== ITO_GAME_ID || gameInfo.isActive === false) {
+      return apiError('เกมนี้ยังไม่เปิดให้เล่น', 400);
+    }
     const minPlayers = gameInfo.minPlayer || 2;
 
     // Validation - Check minimum players
@@ -104,41 +104,10 @@ export async function POST(
     const gameSessionDoc = doc(gameSessionsRef);
     const gameSessionId = gameSessionDoc.id;
 
-    // Base game session data
-    const gameSessionData = {
-      id: gameSessionId,
-      roomId: roomId,
-      gameId: roomData.gameId, // Reference to game type
-      gameType: roomData.gameType, // Game name
-      startedAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    };
-
-    // Save base game session document
-    await setDoc(gameSessionDoc, gameSessionData);
-
-    // Initialize game-specific logic
-    if (roomData.gameId === ITO_GAME_ID) {
-      // ITO Game - iTo
-      const playerIds = playersSnap.docs.map((doc) => doc.id);
-      const playerNames: { [key: string]: string } = {};
-      playersSnap.docs.forEach((doc) => {
-        playerNames[doc.id] = doc.data().name || 'Unknown';
-      });
-
-      const result = await initializeItoGame(gameSessionId, roomId, playerIds, playerNames);
-
-      if (!result) {
-        return apiError('ไม่สามารถเริ่มเกม ITO ได้', 500);
-      }
-    }
-
-    // Update room status to 'playing'
-    await updateDoc(roomRef, {
-      status: 'playing',
-      gameSessionId: gameSessionId,
-      updatedAt: serverTimestamp(),
-    });
+    const playerIds = playersSnap.docs.map(player => player.id);
+    const playerNames = Object.fromEntries(playersSnap.docs.map(player => [player.id, player.get('name') || 'Unknown']));
+    const result = await initializeItoGame(gameSessionId, roomId, playerIds, playerNames, hostId);
+    if (!result) return apiError('เริ่มเกมไม่ได้ ตรวจสอบหัวห้องและความพร้อมแล้วลองอีกครั้ง', 409);
 
     // Return success response
     return NextResponse.json({

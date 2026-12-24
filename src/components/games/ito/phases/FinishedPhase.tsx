@@ -5,7 +5,7 @@
 
 "use client";
 
-import { LuCheck, LuHeartCrack, LuHouse, LuRotateCcw, LuTrophy, LuX } from "react-icons/lu";
+import { LuCheck, LuHeartCrack, LuHouse, LuTrophy, LuX } from "react-icons/lu";
 import { Badge, Button, Card, Heading, Hearts, Text } from "@/components/ui";
 
 type ItoPlayerAnswer = {
@@ -18,6 +18,7 @@ type ItoPlayerAnswer = {
 };
 
 interface FinishedPhaseProps {
+  actions: React.ReactNode;
   playerAnswers: ItoPlayerAnswer[];
   gameState: {
     status: string;
@@ -28,6 +29,7 @@ interface FinishedPhaseProps {
 }
 
 export default function FinishedPhase({
+  actions,
   playerAnswers,
   gameState,
 }: FinishedPhaseProps) {
@@ -71,10 +73,8 @@ export default function FinishedPhase({
         </div>
       </div>
 
-      <div className="mx-auto mb-6 flex max-w-md flex-col gap-2 sm:flex-row md:mb-8">
-        <Button href="/create-room" size="lg" fullWidth icon={<LuRotateCcw aria-hidden />}>
-          เล่นอีกครั้ง
-        </Button>
+      <div className="mx-auto mb-6 flex max-w-md flex-col gap-2 md:mb-8">
+        {actions}
         <Button href="/" variant="outline" size="lg" fullWidth icon={<LuHouse aria-hidden />}>
           กลับหน้าหลัก
         </Button>

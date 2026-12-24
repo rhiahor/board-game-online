@@ -6,6 +6,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { REVEAL_SECONDS } from "@/constants/ito";
 import { LuHeart, LuZap } from "react-icons/lu";
 import { Alert, Badge, Card, Modal, Text } from "@/components/ui";
 
@@ -27,6 +28,8 @@ interface RevealPhaseProps {
   lastRevealResult: {
     number: number;
     isCorrect: boolean;
+    skippedNumbers?: number[];
+    autoRevealed?: boolean;
     heartsLost: number;
     newHearts: number;
   } | null;
@@ -37,7 +40,7 @@ export default function RevealPhase({
   gameState,
   lastRevealResult,
 }: RevealPhaseProps) {
-  const [countdown, setCountdown] = useState(8);
+  const [countdown, setCountdown] = useState(REVEAL_SECONDS);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -55,18 +58,9 @@ export default function RevealPhase({
   const isCorrect = lastRevealResult.isCorrect;
   const heartsLost = lastRevealResult.heartsLost;
 
-  // หาเลขที่เปิดในรอบนี้
-  const revealedThisRound = playerAnswers
-    .filter((a) => a.isRevealed && a.number <= votedNumber)
-    .map((a) => a.number)
-    .filter((num, index, self) => self.indexOf(num) === index)
-    .sort((a, b) => a - b);
-
-  const skippedNumbers = !isCorrect
-    ? revealedThisRound.filter((num) => num < votedNumber)
-    : [];
-
-  const isAutoRevealed = revealedThisRound.length > 1;
+  const skippedNumbers = lastRevealResult.skippedNumbers ?? gameState.revealedNumbers
+    .filter(num => num < votedNumber).sort((a, b) => b - a).slice(0, heartsLost).reverse();
+  const isAutoRevealed = lastRevealResult.autoRevealed;
 
   return (
     <Modal open onClose={() => {}} dismissible={false} ariaLabel="เปิดเผยตัวเลข" size="md">
@@ -103,7 +97,7 @@ export default function RevealPhase({
             <div className="mt-3 border-t-2 border-ink pt-3">
               <div className="flex items-center justify-between gap-2">
                 <Text variant="caption" tone="muted" as="span">
-                  ข้ามไป:
+                  เลขที่ควรเปิดก่อน {votedNumber}
                 </Text>
                 <div className="flex flex-wrap justify-end gap-2">
                   {skippedNumbers.map((num) => (
@@ -114,7 +108,7 @@ export default function RevealPhase({
                 </div>
               </div>
               <Text variant="caption" tone="muted" className="mt-1 text-right">
-                -<LuHeart className="inline h-4 w-4 fill-danger text-ink align-[-0.15em]" aria-hidden /> {heartsLost} ดวง
+                ข้ามเลขละ 1 ดวง เสียทั้งหมด <LuHeart className="inline h-4 w-4 fill-danger text-ink align-[-0.15em]" aria-hidden /> {heartsLost} ดวง
               </Text>
             </div>
           )}

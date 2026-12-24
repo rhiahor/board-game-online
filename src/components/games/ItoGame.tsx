@@ -21,7 +21,8 @@ import { createAnswerId, parseAnswerId } from "@/lib/utils/voteUtils";
 import { requestJson } from "@/lib/utils/apiClient";
 
 // Components
-import { Spinner } from "@/components/ui";
+import { REVEAL_SECONDS } from "@/constants/ito";
+import { Button, Spinner } from "@/components/ui";
 import GameHeader from "./ito/GameHeader";
 import WritingPhase from "./ito/phases/WritingPhase";
 import VotingPhase from "./ito/phases/VotingPhase";
@@ -30,6 +31,7 @@ import LevelCompletePhase from "./ito/phases/LevelCompletePhase";
 import FinishedPhase from "./ito/phases/FinishedPhase";
 
 interface ItoGameProps {
+  finishActions: React.ReactNode;
   sessionId: string;
   playerId: string;
 }
@@ -45,7 +47,7 @@ type ItoPlayerAnswerWithIndex = {
   answerIndex: number;
 };
 
-export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
+export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameProps) {
   const { gameState, playerAnswers, myAnswers, loading } = useItoGame(
     sessionId,
     playerId
@@ -53,6 +55,7 @@ export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
   const { votes, voteCount, loading: votesLoading } = useVotes(sessionId);
   const { readyPlayers, readyCount } = useReadyStatus(sessionId);
 
+  const [hidden, setHidden] = useState(false);
   const [answers, setAnswers] = useState<{ [answerIndex: number]: string }>({});
   const [selectedAnswerId, setSelectedAnswerId] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
@@ -70,21 +73,24 @@ export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
   const phase = gameState?.phase;
   const phaseEndTimeMs = gameState?.phaseEndTime?.getTime();
 
-  // Clear answers when level changes
+  const draftKey = "ito-draft:" + sessionId + ":" + playerId + ":" + currentLevel;
   useEffect(() => {
-    if (currentLevel === undefined) return;
+    if (!currentLevel) return;
+    if (phase !== "voting") setSelectedAnswerId(null);
+    if (phase !== "writing") sessionStorage.removeItem(draftKey);
+    if (prevLevelRef.current === currentLevel) return;
+    prevLevelRef.current = currentLevel;
+    prevAnswersRef.current = "";
+    let saved = {};
+    try { saved = JSON.parse(sessionStorage.getItem(draftKey) || "{}"); }
+    catch { sessionStorage.removeItem(draftKey); }
+    setAnswers(saved);
+  }, [currentLevel, draftKey, phase]);
 
-    if (prevLevelRef.current === 0) {
-      prevLevelRef.current = currentLevel;
-      return;
-    }
-
-    if (prevLevelRef.current !== currentLevel) {
-      setAnswers({});
-      prevAnswersRef.current = "";
-      prevLevelRef.current = currentLevel;
-    }
-  }, [currentLevel]);
+  function saveDraft(next: Record<number, string>) {
+    setAnswers(next);
+    sessionStorage.setItem(draftKey, JSON.stringify(next));
+  }
 
   // Auto-fill answers if already submitted
   useEffect(() => {
@@ -366,7 +372,7 @@ export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
       } else {
         await startVotingPhase(sessionId, gameState.roomId);
       }
-    }, 8000);
+    }, REVEAL_SECONDS * 1000);
 
     return () => clearTimeout(timer);
   }, [gameState, sessionId]);
@@ -433,21 +439,30 @@ export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
         lastRevealResult={gameState.lastRevealResult || null}
         timeLeft={timeLeft}
         phaseEndTime={gameState.phaseEndTime}
-        myNumbers={[...answersWithIndex]
+        myNumbers={hidden ? [] : [...answersWithIndex]
           .sort((a, b) => a.answerIndex - b.answerIndex)
           .map((a) => ({ number: a.number, isRevealed: a.isRevealed }))}
       />
+
+      {(phase === "writing" || phase === "voting") && (
+        <div className="mb-3 flex justify-end">
+          <Button variant="outline" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
+            {hidden ? "แสดงเลขลับ" : "ซ่อนเลขลับ"}
+          </Button>
+        </div>
+      )}
 
       {/* Content Container */}
       <div className="space-y-4 md:space-y-6">
       {/* Phase: Writing */}
       {gameState.phase === "writing" && (
         <WritingPhase
+          hidden={hidden}
           myAnswers={answersWithIndex}
           playerAnswers={playerAnswers}
           gameState={gameState}
           answers={answers}
-          setAnswers={setAnswers}
+          setAnswers={saveDraft}
           submitting={submitting}
           handleSubmitAnswer={handleSubmitAnswer}
           handleEditAnswer={handleEditAnswer}
@@ -457,6 +472,7 @@ export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
       {/* Phase: Voting */}
       {gameState.phase === "voting" && (
         <VotingPhase
+          hidden={hidden}
           myAnswers={answersWithIndex}
           playerAnswers={playerAnswers}
           votes={votes}
@@ -498,7 +514,7 @@ export default function ItoGame({ sessionId, playerId }: ItoGameProps) {
 
       {/* Phase: Finished */}
       {gameState.phase === "finished" && (
-        <FinishedPhase playerAnswers={playerAnswers} gameState={gameState} />
+        <FinishedPhase actions={finishActions} playerAnswers={playerAnswers} gameState={gameState} />
       )}
       </div>
     </div>

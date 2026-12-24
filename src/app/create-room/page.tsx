@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { PLAYABLE_GAME_IDS } from "@/constants/ito";
+import { useState, useEffect, useMemo } from "react";
 import { useGames } from "@/lib/hooks/useGames";
 import PlayerNameInput from "./components/PlayerNameInput";
 import GameSelector from "./components/GameSelector";
@@ -27,7 +28,8 @@ interface CreateRoomResponse {
 
 export default function CreateRoomPage() {
   // Load games from Firestore
-  const { games, loading: gamesLoading, error: gamesError } = useGames();
+  const { games: available, loading: gamesLoading, error: gamesError } = useGames();
+  const games = useMemo(() => available.filter(g => PLAYABLE_GAME_IDS.includes(g.id)), [available]);
 
   const [formData, setFormData] = useState({
     playerName: "",
@@ -35,6 +37,11 @@ export default function CreateRoomPage() {
     maxPlayers: 4,
     timeLimit: 10, // Time limit in minutes (default 10)
   });
+
+  useEffect(() => {
+    const name = localStorage.getItem("lastPlayerName");
+    if (name && !getPlayerNameError(name)) setFormData(prev => ({ ...prev, playerName: name }));
+  }, []);
 
   const [errors, setErrors] = useState({
     playerName: "",
@@ -48,29 +55,12 @@ export default function CreateRoomPage() {
   // Get selected game details
   const selectedGame = games.find((game) => game.id === formData.gameId);
 
-  // Update maxPlayers and timeLimit when game changes
   useEffect(() => {
-    if (selectedGame) {
-      console.log("Selected game:", selectedGame);
-      console.log(
-        "minPlayer:",
-        selectedGame.minPlayer,
-        "maxPlayer:",
-        selectedGame.maxPlayer,
-        "defaultTimeMinutes:",
-        selectedGame.defaultTimeMinutes,
-        "enableCustomTime:",
-        selectedGame.enableCustomTime
-      );
-      // Set maxPlayers to minPlayer by default when game is selected
-      // Set timeLimit to game's default time (if available)
-      setFormData((prev) => ({
-        ...prev,
-        maxPlayers: selectedGame.minPlayer,
-        timeLimit: selectedGame.defaultTimeMinutes || 10,
-      }));
+    if (games.length === 1 && !formData.gameId) {
+      setFormData(prev => ({ ...prev, gameId: games[0].id, maxPlayers: games[0].maxPlayer,
+        timeLimit: games[0].defaultTimeMinutes || 10 }));
     }
-  }, [selectedGame]);
+  }, [games, formData.gameId]);
 
   const handlePlayerNameChange = (value: string) => {
     setFormData({ ...formData, playerName: value });
@@ -80,14 +70,11 @@ export default function CreateRoomPage() {
   };
 
   const handleGameChange = (gameId: string) => {
-    setFormData({ ...formData, gameId });
+    const game = games.find(g => g.id === gameId);
+    if (!game) return;
+    setFormData({ ...formData, gameId, maxPlayers: game.maxPlayer, timeLimit: game.defaultTimeMinutes || 10 });
 
-    // Validation
-    if (!gameId) {
-      setErrors({ ...errors, gameId: "กรุณาเลือกเกม" });
-    } else {
-      setErrors({ ...errors, gameId: "" });
-    }
+    setErrors({ ...errors, gameId: "" });
   };
 
   const handleMaxPlayersChange = (value: number) => {
@@ -112,7 +99,7 @@ export default function CreateRoomPage() {
     }
 
     // Validation - Game
-    if (!formData.gameId) {
+    if (!selectedGame) {
       setErrors({ ...errors, gameId: "กรุณาเลือกเกม" });
       return;
     }
@@ -138,6 +125,7 @@ export default function CreateRoomPage() {
         });
 
         // Save NEW playerId to localStorage
+        localStorage.setItem("lastPlayerName", formData.playerName.trim());
         savePlayerSession(data.roomId, data.playerId, data.code);
 
         console.log("💾 Saved new playerId to localStorage:", data.playerId);
@@ -178,7 +166,7 @@ export default function CreateRoomPage() {
           disabled={isLoading}
         />
 
-        {/* Game Selection Dropdown */}
+        {/* Game selection */}
         <GameSelector
           games={games}
           selectedGameId={formData.gameId}
@@ -190,22 +178,23 @@ export default function CreateRoomPage() {
           gamesError={gamesError}
         />
 
-        {/* Max Players Dropdown */}
-        <MaxPlayersSelector
-          value={formData.maxPlayers}
-          onChange={handleMaxPlayersChange}
-          selectedGame={selectedGame}
-          disabled={isLoading}
-        />
-
-        {/* Time Limit Input - Show only if game supports custom time */}
-        <TimeLimitInput
-          value={formData.timeLimit}
-          onChange={handleTimeLimitChange}
-          selectedGame={selectedGame}
-          disabled={isLoading}
-        />
-
+        {selectedGame && <details className="rounded-xl border-2 border-ink p-3">
+          <summary className="cursor-pointer font-semibold">ตั้งค่าเพิ่มเติม · สูงสุด {formData.maxPlayers} คน</summary>
+          <div className="mt-4 space-y-4">
+            <MaxPlayersSelector
+              value={formData.maxPlayers}
+              onChange={handleMaxPlayersChange}
+              selectedGame={selectedGame}
+              disabled={isLoading}
+            />
+            <TimeLimitInput
+              value={formData.timeLimit}
+              onChange={handleTimeLimitChange}
+              selectedGame={selectedGame}
+              disabled={isLoading}
+            />
+          </div>
+        </details>}
         <Button
           type="submit"
           size="lg"
@@ -215,7 +204,7 @@ export default function CreateRoomPage() {
             !!errors.playerName ||
             !!errors.gameId ||
             !formData.playerName.trim() ||
-            !formData.gameId ||
+            !selectedGame ||
             isLoading
           }
         >

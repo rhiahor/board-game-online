@@ -9,6 +9,7 @@
 import { use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LuChevronDown, LuGamepad2, LuHouse } from "react-icons/lu";
+import HostControls from "@/components/rooms/HostControls";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { usePlayers } from "@/lib/hooks/usePlayers";
 import { useGames } from "@/lib/hooks/useGames";
@@ -78,7 +79,7 @@ export default function GamePage({ params }: GamePageProps) {
   useEffect(() => {
     if (room && room.status !== "playing") {
       console.log("⚠️ Game not started yet, redirecting to lobby");
-      router.push(`/lobby/${roomId}`);
+      router.replace(`/lobby/${roomId}`);
     }
   }, [room, roomId, router]);
 
@@ -227,7 +228,10 @@ export default function GamePage({ params }: GamePageProps) {
         {room.gameId === ITO_GAME_ID &&
         playerId &&
         room.gameSessionId ? (
-          <ItoGame sessionId={room.gameSessionId} playerId={playerId} />
+          <ItoGame key={room.gameSessionId} sessionId={room.gameSessionId} playerId={playerId}
+            finishActions={<HostControls room={room} players={players} playerId={playerId}
+              finished={{ sessionId: room.gameSessionId, games }} />}
+          />
         ) : (
           <Card padding="lg" className="text-center">
             <Text variant="body" tone="muted" className="mb-4">

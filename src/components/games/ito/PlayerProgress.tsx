@@ -16,6 +16,7 @@ interface PlayerProgressProps {
 }
 
 export default function PlayerProgress({ label, done, total, players }: PlayerProgressProps) {
+  const waiting = players.filter(p => !p.done).map(p => p.name);
   const percent = total > 0 ? Math.round((done / total) * 100) : 0;
 
   return (
@@ -39,6 +40,7 @@ export default function PlayerProgress({ label, done, total, players }: PlayerPr
           style={{ width: `${percent}%` }}
         />
       </div>
+      {waiting.length > 0 && <p role="status" className="mt-2 break-words text-small">กำลังรอ {waiting.join(" · ")}</p>}
       <div className="mt-2 flex flex-wrap gap-1.5">
         {players.map((p) => (
           <Badge key={p.id} tone={p.done ? "success" : "neutral"}>

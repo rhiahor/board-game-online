@@ -27,6 +27,11 @@ export default function JoinRoomPage() {
     playerName: "",
   });
 
+  useEffect(() => {
+    const name = localStorage.getItem("lastPlayerName");
+    if (name && !getPlayerNameError(name)) setFormData(prev => ({ ...prev, playerName: name }));
+  }, []);
+
   const [errors, setErrors] = useState({
     roomCode: "",
     playerName: "",
@@ -104,6 +109,7 @@ export default function JoinRoomPage() {
         });
 
         // Save NEW playerId to localStorage
+        localStorage.setItem("lastPlayerName", formData.playerName.trim());
         savePlayerSession(data.roomId, data.playerId, data.code);
 
         console.log("💾 Saved new playerId to localStorage:", data.playerId);
