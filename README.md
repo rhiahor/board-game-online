@@ -75,10 +75,6 @@ NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET=your_project.appspot.com
 NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789012
 NEXT_PUBLIC_FIREBASE_APP_ID=1:123456789012:web:abcdef123456
 
-# Application URLs
-APP_URL=http://localhost:3000
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-
 # Environment
 NODE_ENV=development
 ```
@@ -250,8 +246,6 @@ interface ItoQuestion {
 | `NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET` | Firebase storage bucket | `myapp.appspot.com` |
 | `NEXT_PUBLIC_FIREBASE_MESSAGING_SENDER_ID` | Firebase sender ID | `123456789012` |
 | `NEXT_PUBLIC_FIREBASE_APP_ID` | Firebase app ID | `1:123:web:abc` |
-| `APP_URL` | Server-side base URL | `http://localhost:3000` |
-| `NEXT_PUBLIC_APP_URL` | Client-side base URL | `http://localhost:3000` |
 
 #### Optional Variables
 
@@ -473,8 +467,6 @@ npm run start
 
 #### Environment Variables (Production)
 - [ ] Set all `NEXT_PUBLIC_FIREBASE_*` variables
-- [ ] Set `APP_URL` to production domain
-- [ ] Set `NEXT_PUBLIC_APP_URL` to production domain
 - [ ] Set `NODE_ENV=production`
 
 #### Firebase Configuration
