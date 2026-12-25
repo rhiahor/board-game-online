@@ -66,6 +66,13 @@
     outline: 3px solid rgb(var(--color-secondary));
     outline-offset: 2px;
   }
+
+  /* ช่องพิมพ์มี focus style ของตัวเองอยู่แล้ว (เงา/พื้นหลัง) ไม่ต้องมีวงขอบซ้อนด้านนอก */
+  input:not([type="checkbox"]):not([type="radio"]):focus,
+  textarea:focus,
+  select:focus {
+    outline: none;
+  }
 }
 
 @layer components {
