@@ -84,3 +84,14 @@ test('only the current host can reopen a finished session, preserving members', 
   for (const id of ['a','b','c']) assert.equal(docs.get(id).isReady, false);
   await assert.rejects(play());
 });
+
+test('recent presence blocks takeover and host departure prefers an online successor', async () => {
+  const { docs, transferHost, removeMember } = fixture();
+  docs.get('a').lastSeenAt = { toMillis: () => Date.now() };
+  docs.get('b').lastSeenAt = { toMillis: () => 1 };
+  docs.get('c').lastSeenAt = { toMillis: () => Date.now() };
+  await assert.rejects(transferHost('r','a','c','c'));
+  await assert.rejects(transferHost('r','a','a','b'));
+  await removeMember('r','a','a');
+  assert.equal(docs.get('room').hostId, 'c');
+});

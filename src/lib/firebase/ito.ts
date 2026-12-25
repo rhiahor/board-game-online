@@ -368,6 +368,10 @@ export async function initializeItoGame(
           !playerIds.includes(hostId)) return null;
       const roster = await Promise.all(playerIds.map(id => transaction.get(roomPlayerRef(roomId, id))));
       if (roster.some(p => !p.exists() || (p.id !== hostId && !p.get('isReady')))) return null;
+      if (roster.some(p => {
+        const seen = p.get('lastSeenAt')?.toMillis() ?? p.get('joinedAt')?.toMillis();
+        return seen && Date.now() - seen >= 30_000;
+      })) return null;
       if (new Set(numbers).size !== totalNumbers) return null;
 
       // สร้าง Game State

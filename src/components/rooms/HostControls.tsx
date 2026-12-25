@@ -10,10 +10,11 @@ interface Props {
   room: Room;
   players: Player[];
   playerId: string;
+  playing?: boolean;
   finished?: { sessionId: string; games: Game[] };
 }
 
-export default function HostControls({ room, players, playerId, finished }: Props) {
+export default function HostControls({ room, players, playerId, finished, playing }: Props) {
   const [expired, setExpired] = useState(false);
   const [dialog, setDialog] = useState<'transfer' | 'games' | null>(null);
   const [target, setTarget] = useState<Player>();
@@ -21,7 +22,8 @@ export default function HostControls({ room, players, playerId, finished }: Prop
   const [disconnected, setDisconnected] = useState(false);
   const [error, setError] = useState('');
   const host = room.hostId === playerId;
-  const seen = room.hostSeenAt;
+  const seen = Math.max(room.hostSeenAt ?? 0, players.find(p => p.id === room.hostId)?.lastSeenAt ?? 0);
+  const candidates = players.filter(p => p.id !== playerId && p.isOnline);
   const hasPeers = players.length > 1;
   useEffect(() => {
     setDialog(null);
@@ -42,7 +44,7 @@ export default function HostControls({ room, players, playerId, finished }: Prop
     setExpired(false);
     if (host) return;
     // Allow a returning host to renew before offering a takeover.
-    const wait = Math.max(10_000, (seen ?? Date.now()) + HOST_TIMEOUT - Date.now());
+    const wait = Math.max(10_000, (seen || Date.now()) + HOST_TIMEOUT - Date.now());
     const timer = setTimeout(() => setExpired(true), wait);
     return () => clearTimeout(timer);
   }, [host, seen, room.hostId]);
@@ -69,7 +71,7 @@ export default function HostControls({ room, players, playerId, finished }: Prop
         : <p className="text-small text-fg-muted">ยังไม่มีเกมอื่นให้เปลี่ยน</p>}
     </>}
     {!host && finished && <p role="status">รอหัวห้องเลือกเกมต่อไป</p>}
-    {host && players.length > 1 && <Button variant="ghost" disabled={busy} onClick={() => { setTarget(undefined); setDialog('transfer'); }}>โอนสิทธิ์หัวห้อง</Button>}
+    {host && !playing && candidates.length > 0 && <Button variant="ghost" disabled={busy} onClick={() => { setTarget(undefined); setDialog('transfer'); }}>โอนสิทธิ์หัวห้อง</Button>}
     {!host && expired && <Button variant="outline" loading={busy} onClick={() => handoff(playerId)}>หัวห้องไม่ตอบสนอง · รับช่วงต่อ</Button>}
     <Modal open={!!dialog} title={dialog === 'transfer' ? 'เลือกหัวห้องคนใหม่' : 'เปลี่ยนเกมในห้องเดิม'} onClose={() => setDialog(null)}>
       <div className="space-y-3">
@@ -77,7 +79,7 @@ export default function HostControls({ room, players, playerId, finished }: Prop
           <p>โอนสิทธิ์ให้ {target.name} ดูแลห้องแทนคุณใช่ไหม?</p>
           <Button fullWidth variant="outline" disabled={busy} onClick={() => setTarget(undefined)}>ย้อนกลับ</Button>
           <Button fullWidth loading={busy} onClick={() => handoff(target.id)}>ยืนยันการโอน</Button>
-        </> : dialog === 'transfer' ? players.filter(p => p.id !== playerId).map(p =>
+        </> : dialog === 'transfer' ? candidates.map(p =>
           <Button key={p.id} fullWidth disabled={busy} onClick={() => setTarget(p)}>{p.name}</Button>
         ) : alternatives.map(g =>
           <Button key={g.id} fullWidth disabled={busy || g.maxPlayer < players.length} onClick={() => replay(g.id)}>{g.name} · {g.minPlayer}–{g.maxPlayer} คน</Button>

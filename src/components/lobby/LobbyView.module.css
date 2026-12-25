@@ -31,7 +31,10 @@
 .you { flex-shrink: 0; font-size: 10px; font-weight: 400; color: rgb(var(--color-fg-muted)); }
 .presence { display: flex; align-items: center; gap: 5px; margin-top: 4px; font-size: 10px; color: rgb(var(--color-fg-muted)); }
 .presence > span { width: 6px; height: 6px; border: 1px solid rgb(var(--color-ink) / .3); border-radius: 50%; background: rgb(var(--color-surface-muted)); }
-.presence > span[data-online="true"] { background: rgb(var(--color-success)); }
+.avatar[data-offline="true"] { opacity: .45; }
+.presence > span[data-state="offline"] { background: rgb(var(--color-danger)); }
+.presence > span[data-state="reconnecting"] { background: rgb(var(--color-warning)); }
+.presence > span[data-state="online"] { background: rgb(var(--color-success)); }
 .playerStatus { display: flex; align-items: center; gap: 3px; }
 .waiting { display: inline-flex; align-items: center; gap: 5px; font-size: 10px; color: rgb(var(--color-fg-muted)); }
 .emptySeat { display: flex; align-items: center; gap: 12px; margin-top: 14px; padding: 16px; border: 2px dashed rgb(var(--color-ink) / .25); border-radius: 10px; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { presenceLabel } from "@/lib/utils/presence";
 import HostControls from "@/components/rooms/HostControls";
 import RulesModal from "@/app/create-room/components/RulesModal";
 import { ITO_GAME_ID } from "@/constants/ito";
@@ -41,15 +42,17 @@ interface LobbyViewProps {
 
 export default function LobbyView({ room, players, selectedGame, playerId, isHost, canStartGame, minPlayers, copied, busy, error, settings, onCopy, onLeave, onStart, onReady, onKick }: LobbyViewProps) {
   const [rules, setRules] = useState(false);
+  const offline = players.filter(p => !p.isOnline).map(p => p.name);
   const waiting = players.filter(p => !p.isHost && !p.isReady).map(p => p.name);
   const isReady = Boolean(players.find(player => player.id === playerId)?.isReady);
   const maxAllowedPlayers = selectedGame?.maxPlayer || 10;
   const settingsValid = Number.isFinite(settings.value) && settings.value >= room.currentPlayers && settings.value <= maxAllowedPlayers;
   const [codeHead, codeTail] = splitRoomCode(room.code);
-  const readyCount = players.filter(player => player.isHost || player.isReady).length;
+  const readyCount = players.filter(player => player.isOnline && (player.isHost || player.isReady)).length;
   const openSeats = Math.max(0, room.maxPlayers - players.length);
   const waitingMessage = room.currentPlayers < minPlayers
     ? `ชวนเพื่อนเพิ่มอีก ${minPlayers - room.currentPlayers} คน ก็ครบขั้นต่ำแล้ว`
+    : offline.length ? "รอ " + offline.join(" · ") + " กลับมา"
     : !canStartGame
       ? waiting.length ? "รอ " + waiting.join(" · ") + " กดพร้อม" : "กำลังตรวจสอบความพร้อม"
       : isHost ? "ทุกคนพร้อมแล้ว เริ่มความสนุกได้เลย!" : "ทุกคนพร้อมแล้ว รอหัวห้องเริ่มเกม";
@@ -105,13 +108,13 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
                 className={styles.player}
                 data-self={player.id === playerId || undefined}
               >
-                <span className={styles.avatar} style={{ backgroundColor: getPlayerColor(index) }} aria-hidden>{player.name.trim().charAt(0).toUpperCase() || "?"}</span>
+                <span className={styles.avatar} data-offline={!player.isOnline} style={{ backgroundColor: getPlayerColor(index) }} aria-hidden>{player.name.trim().charAt(0).toUpperCase() || "?"}</span>
                 <div className={styles.playerInfo}>
                   <div className={styles.name}><span title={player.name}>{player.name}</span>{player.id === playerId && <span className={styles.you}>คุณ</span>}</div>
-                  <span className={styles.presence}><span data-online={player.isOnline} />{player.isOnline ? "ออนไลน์" : "ออฟไลน์"}</span>
+                  <span className={styles.presence}><span data-state={player.presence} />{presenceLabel(player)}</span>
                 </div>
                 <div className={styles.playerStatus}>
-                  {player.isHost ? <Badge tone="primary"><FaCrown aria-hidden />หัวห้อง</Badge> : player.isReady ? <Badge tone="success"><FaCheck aria-hidden />พร้อม</Badge> : <span className={styles.waiting}><FaClock aria-hidden />ยังไม่พร้อม</span>}
+                  {player.isHost ? <Badge tone="primary"><FaCrown aria-hidden />หัวห้อง</Badge> : !player.isOnline ? null : player.isReady ? <Badge tone="success"><FaCheck aria-hidden />พร้อม</Badge> : <span className={styles.waiting}><FaClock aria-hidden />ยังไม่พร้อม</span>}
                   {isHost && !player.isHost && <IconButton variant="ghost" size="sm" onClick={() => onKick(player.id, player.name)} disabled={busy} label={`นำ ${player.name} ออกจากห้อง`} icon={<LuX aria-hidden />} />}
                 </div>
               </li>)}

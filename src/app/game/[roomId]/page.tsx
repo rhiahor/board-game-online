@@ -10,6 +10,8 @@ import { ask, notify } from "@/components/ui/Notices";
 import { use, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LuChevronDown, LuGamepad2, LuHouse } from "react-icons/lu";
+import PresenceBanner from "@/components/rooms/PresenceBanner";
+import { presenceLabel } from "@/lib/utils/presence";
 import HostControls from "@/components/rooms/HostControls";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { usePlayers } from "@/lib/hooks/usePlayers";
@@ -44,16 +46,16 @@ export default function GamePage({ params }: GamePageProps) {
   // Unwrap params Promise
   const { roomId } = use(params);
 
+  const [playerId, setPlayerId] = useState<string | null>(null);
   const { room, loading: roomLoading, error: roomError } = useRoom(roomId);
   const {
     players,
     confirmed,
     loading: playersLoading,
     error: playersError,
-  } = usePlayers(roomId);
+  } = usePlayers(roomId, playerId);
   const { games } = useGames();
 
-  const [playerId, setPlayerId] = useState<string | null>(null);
   const playersMenuRef = useRef<HTMLDetailsElement>(null);
 
   // ปิดรายชื่อผู้เล่นเมื่อแตะนอกเมนู
@@ -206,17 +208,18 @@ export default function GamePage({ params }: GamePageProps) {
                     name={player.name}
                     colorIndex={index}
                     isHost={player.isHost}
-                    className="min-w-0"
+                    className="min-w-0 flex-wrap gap-1"
                     status={
                       <>
                         {player.id === playerId && <Badge tone="secondary">คุณ</Badge>}
                         <span
                           className={cn(
                             "block h-2.5 w-2.5 shrink-0 rounded-full border border-ink",
-                            player.isOnline ? "bg-success" : "bg-surface-muted",
+                            player.presence === "reconnecting" ? "bg-warning" : player.isOnline ? "bg-success" : "bg-danger",
                           )}
-                          title={player.isOnline ? "ออนไลน์" : "ออฟไลน์"}
+                          aria-hidden
                         />
+                        <span className="basis-full pl-10 text-caption">{presenceLabel(player)}</span>
                       </>
                     }
                   />
@@ -233,6 +236,7 @@ export default function GamePage({ params }: GamePageProps) {
         playerId &&
         room.gameSessionId ? (
           <ItoGame key={room.gameSessionId} sessionId={room.gameSessionId} playerId={playerId}
+            presence={<PresenceBanner room={room} players={players} playerId={playerId} minimum={selectedGame?.minPlayer || 2} />}
             finishActions={<HostControls room={room} players={players} playerId={playerId}
               finished={{ sessionId: room.gameSessionId, games }} />}
           />

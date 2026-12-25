@@ -20,6 +20,7 @@ export function createPlayerData(playerId: string, playerName: string, isHost: b
     isHost,
     isReady: false,
     isOnline: true,
+    lastSeenAt: serverTimestamp(),
     joinedAt: serverTimestamp(),
   };
 }

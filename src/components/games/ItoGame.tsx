@@ -33,6 +33,7 @@ import LevelCompletePhase from "./ito/phases/LevelCompletePhase";
 import FinishedPhase from "./ito/phases/FinishedPhase";
 
 interface ItoGameProps {
+  presence: React.ReactNode;
   finishActions: React.ReactNode;
   sessionId: string;
   playerId: string;
@@ -49,7 +50,7 @@ type ItoPlayerAnswerWithIndex = {
   answerIndex: number;
 };
 
-export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameProps) {
+export default function ItoGame({ sessionId, playerId, finishActions, presence }: ItoGameProps) {
   const { gameState, playerAnswers, myAnswers, loading } = useItoGame(
     sessionId,
     playerId
@@ -397,6 +398,7 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
 
   return (
     <div className="relative">
+      {phase !== "finished" && presence}
       {/* Game Header - Sticky */}
       <GameHeader
         questionText={gameState.questionText}

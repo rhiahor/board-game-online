@@ -26,16 +26,16 @@ export default function LobbyPage({ params }: LobbyPageProps) {
   // Unwrap params Promise
   const { roomId } = use(params);
 
+  const [playerId, setPlayerId] = useState<string | null>(null);
   const { room, loading: roomLoading, error: roomError } = useRoom(roomId);
   const {
     players,
     confirmed,
     loading: playersLoading,
     error: playersError,
-  } = usePlayers(roomId);
+  } = usePlayers(roomId, playerId);
   const { games } = useGames();
 
-  const [playerId, setPlayerId] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -121,7 +121,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
 
   // Check if game can start
   const canStartGame =
-    room && room.currentPlayers >= minPlayers && allPlayersReady;
+    room && room.currentPlayers >= minPlayers && allPlayersReady && players.every(p => p.isOnline);
 
   // Run a lobby action with shared loading/error handling.
   // keepLoading: leave the spinner on after success (we're navigating away).

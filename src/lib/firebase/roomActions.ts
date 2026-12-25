@@ -22,7 +22,10 @@ export async function transferHost(roomId: string, expectedHost: string, actor: 
     if (room.get('hostId') !== expectedHost || next === expectedHost || !newHost.exists()) {
       throw Error('ข้อมูลห้องเปลี่ยนแล้ว กรุณาตรวจสอบรายชื่ออีกครั้ง');
     }
-    const seen = room.get('hostSeenAt')?.toMillis() ?? room.get('createdAt')?.toMillis();
+    const seen = Math.max(room.get('hostSeenAt')?.toMillis() ?? room.get('createdAt')?.toMillis() ?? 0,
+      oldHost.get('lastSeenAt')?.toMillis() ?? 0);
+    const targetSeen = newHost.get('lastSeenAt')?.toMillis();
+    if (targetSeen && Date.now() - targetSeen >= 30_000) throw Error('ผู้เล่นออฟไลน์แล้ว');
     if (actor !== expectedHost && (actor !== next || !seen || Date.now() - seen < HOST_TIMEOUT)) {
       throw Error('หัวห้องกลับมาแล้ว');
     }
@@ -49,7 +52,12 @@ export async function removeMember(roomId: string, id: string, actor: string) {
     } else if (host === id) {
       let successor;
       for (const candidate of candidates?.docs ?? []) {
-        if (candidate.id !== id && (await tx.get(candidate.ref)).exists()) {
+        if (candidate.id === id) continue;
+        const peer = await tx.get(candidate.ref);
+        if (!peer.exists()) continue;
+        successor ??= candidate.ref;
+        const seen = peer.get('lastSeenAt')?.toMillis() ?? peer.get('joinedAt')?.toMillis();
+        if (seen && Date.now() - seen < 30_000) {
           successor = candidate.ref;
           break;
         }

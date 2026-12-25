@@ -10,6 +10,9 @@ export interface Player {
   isHost: boolean;
   isReady: boolean;
   isOnline: boolean;
+  lastSeenAt?: number;
+  absentMs?: number;
+  presence?: 'online' | 'reconnecting' | 'offline';
   joinedAt: Date;
 }
 
