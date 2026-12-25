@@ -66,8 +66,6 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
 
   const prevAnswersRef = useRef<string>("");
   const prevLevelRef = useRef<number>(0);
-  const prevVoteCountRef = useRef<number>(0);
-  const hasLoadedVotesRef = useRef<boolean>(false);
   const mountTimeRef = useRef<number>(Date.now());
 
   // ค่า primitive สำหรับ effect deps (gameState เป็น object ใหม่ทุก snapshot)
@@ -251,8 +249,6 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
   // Reset flags when entering voting phase
   useEffect(() => {
     if (gameState?.phase === "voting") {
-      prevVoteCountRef.current = 0;
-      hasLoadedVotesRef.current = false;
       mountTimeRef.current = Date.now();
     }
   }, [gameState?.phase]);
@@ -270,57 +266,23 @@ export default function ItoGame({ sessionId, playerId, finishActions }: ItoGameP
     }
   }, [votes, gameState, playerId, selectedAnswerId]);
 
-  // Auto-reveal when all players have voted
+  // Auto-reveal when all players have voted. Votes that arrive during the
+  // short post-mount guard are revealed once it ends instead of being dropped.
   useEffect(() => {
     if (!gameState || gameState.phase !== "voting" || revealing || votesLoading) return;
 
-    // Guard: Prevent auto-reveal within 2 seconds of mount (F5 protection)
-    const timeSinceMount = Date.now() - mountTimeRef.current;
-    if (timeSinceMount < 2000) return;
-
-    // Track initial vote load
-    if (!hasLoadedVotesRef.current) {
-      hasLoadedVotesRef.current = true;
-      prevVoteCountRef.current = voteCount;
-      return;
-    }
-
-    // Count players and validate game state
     const uniquePlayerIds = getUniquePlayerIds(playerAnswers);
     const totalPlayers = uniquePlayerIds.length;
-    const expectedAnswersPerPlayer = gameState.currentLevel;
+    const hasUnrevealedAnswersToVote = playerAnswers.some(a => !a.isRevealed);
+    const allPlayersHaveAllAnswers = uniquePlayerIds.every(id =>
+      playerAnswers.filter(a => a.playerId === id).length === gameState.currentLevel);
+    if (totalPlayers < 2 || !hasUnrevealedAnswersToVote || !allPlayersHaveAllAnswers ||
+        voteCount !== totalPlayers) return;
 
-    // Guard: Ensure vote count is increasing
-    if (voteCount < prevVoteCountRef.current) {
-      prevVoteCountRef.current = voteCount;
-      return;
-    }
-
-    // Guard: Wait until all players have voted
-    if (voteCount === prevVoteCountRef.current && voteCount < totalPlayers) {
-      return;
-    }
-
-    prevVoteCountRef.current = voteCount;
-
-    // Validate game can continue
-    const unrevealedAnswers = playerAnswers.filter(a => !a.isRevealed);
-    const hasUnrevealedAnswersToVote = unrevealedAnswers.length > 0;
-    const allPlayersHaveAllAnswers = uniquePlayerIds.every(playerId => {
-      const playerTotalAnswers = playerAnswers.filter(a => a.playerId === playerId);
-      return playerTotalAnswers.length === expectedAnswersPerPlayer;
-    });
-
-    // Trigger reveal when conditions are met
-    if (
-      totalPlayers >= 2 &&
-      hasUnrevealedAnswersToVote &&
-      allPlayersHaveAllAnswers &&
-      voteCount === totalPlayers &&
-      voteCount > 0
-    ) {
-      handleRevealVotes();
-    }
+    // F5 protection: give a freshly mounted client time to load current votes.
+    const wait = Math.max(0, 2000 - (Date.now() - mountTimeRef.current));
+    const timer = setTimeout(handleRevealVotes, wait);
+    return () => clearTimeout(timer);
   }, [voteCount, gameState, playerAnswers, revealing, handleRevealVotes, votesLoading]);
 
   // Auto-reveal when voting timer expires
