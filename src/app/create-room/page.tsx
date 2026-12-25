@@ -178,7 +178,7 @@ export default function CreateRoomPage() {
           gamesError={gamesError}
         />
 
-        {selectedGame && <details className="rounded-xl border-2 border-ink p-3">
+        {selectedGame && <details className="rounded-lg border-2 border-ink p-3">
           <summary className="cursor-pointer font-semibold">ตั้งค่าเพิ่มเติม · สูงสุด {formData.maxPlayers} คน</summary>
           <div className="mt-4 space-y-4">
             <MaxPlayersSelector

@@ -53,9 +53,9 @@ export default function GameSelector({
           <legend className="mb-2 font-semibold">เลือกเกม</legend>
           {!games.length && <Text>ยังไม่มีเกมเปิดให้เล่น</Text>}
           {games.map(game => (
-            <label key={game.id} className={"flex cursor-pointer items-start gap-3 rounded-xl border-2 border-ink p-4 " +
+            <label key={game.id} className={"flex cursor-pointer items-start gap-3 rounded-lg border-2 border-ink p-4 " +
               (selectedGameId === game.id ? "bg-primary text-primary-on" : "bg-surface")}>
-              <input type="radio" className="mt-1 h-5 w-5 accent-black" name="game" value={game.id}
+              <input type="radio" className="mt-1 h-5 w-5 accent-ink" name="game" value={game.id}
                 checked={selectedGameId === game.id} onChange={() => onChange(game.id)} />
               <span><strong>{game.name}</strong> · {game.minPlayer}–{game.maxPlayer} คน
                 <span className="block text-small">{game.id === ITO_GAME_ID ? "ใบ้คำให้เพื่อนทาย แล้วช่วยกันเรียงเลขจากน้อยไปมาก" : game.description}</span>
