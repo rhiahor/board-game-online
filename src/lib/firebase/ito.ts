@@ -19,7 +19,6 @@ import {
   Timestamp,
   DocumentReference,
   CollectionReference,
-  WriteBatch,
   runTransaction,
   writeBatch,
   addDoc,
@@ -36,7 +35,7 @@ import { createAnswerId, parseAnswerId } from '@/lib/utils/voteUtils';
  * Helper: เพิ่มคำสั่งลบทุก document ใน collection ลงใน batch
  * @returns จำนวน document ที่จะถูกลบ
  */
-async function addDeleteAllToBatch(batch: WriteBatch, collectionRef: CollectionReference): Promise<number> {
+async function addDeleteAllToBatch(batch: { delete(ref: DocumentReference): unknown }, collectionRef: CollectionReference): Promise<number> {
   const snapshot = await getDocs(collectionRef);
   snapshot.docs.forEach((docSnap) => {
     batch.delete(docSnap.ref);
@@ -242,54 +241,59 @@ export async function startNextLevel(
     // ไม่ตั้ง phaseEndTime ในช่วง Writing Phase (จะตั้งตอน Voting Phase)
     // const phaseEndTime = new Date(Date.now() + timeLimitMinutes * 60 * 1000);
 
-    // 4. ใช้ Batch Write เพื่อป้องกัน race condition
-    const batch = writeBatch(db);
+    // 4. Every client asks for the next level once all are ready. Re-check the
+    // phase inside a transaction so only the first request deals new numbers.
     const sessionRef = gameSessionRef(sessionId);
     const playerAnswersRef = sessionSubcollectionRef(sessionId, 'player_answers');
+    const started = await runTransaction(db, async (batch) => {
+      const current = await batch.get(sessionRef);
+      if (current.get('phase') !== 'levelComplete' || (current.get('currentLevel') ?? 0) >= currentLevel) {
+        return false;
+      }
 
-    // ลบ player_answers เก่าทั้งหมด
-    const deletedAnswers = await addDeleteAllToBatch(batch, playerAnswersRef);
-    console.log(`🗑️ Deleting ${deletedAnswers} old player_answers`);
+      // ลบ player_answers เก่าทั้งหมด
+      const deletedAnswers = await addDeleteAllToBatch(batch, playerAnswersRef);
+      console.log(`🗑️ Deleting ${deletedAnswers} old player_answers`);
 
-    // ลบ votes เก่า
-    await addDeleteAllToBatch(batch, sessionSubcollectionRef(sessionId, 'votes'));
+      // ลบ votes เก่า
+      await addDeleteAllToBatch(batch, sessionSubcollectionRef(sessionId, 'votes'));
 
-    // ลบ ready_status เก่า
-    await addDeleteAllToBatch(batch, sessionSubcollectionRef(sessionId, 'ready_status'));
+      // ลบ ready_status เก่า
+      await addDeleteAllToBatch(batch, sessionSubcollectionRef(sessionId, 'ready_status'));
 
-    // อัปเดต Game State
-    batch.update(sessionRef, {
-      currentLevel: currentLevel,
-      hearts: currentHearts,
-      currentRound: 1,
-      totalRounds: totalNumbers,
-      questionId: question.id,
-      questionText: question.questionsTH,
-      questionCreatedBy: question.createdBy ?? "", // เพิ่มผู้สร้างโจทย์
-      phase: 'writing', // เริ่มที่ Writing Phase ไม่มี timer
-      phaseEndTime: null, // ไม่ตั้ง timer ในช่วง Writing Phase
-      revealedNumbers: [],
-      lastRevealResult: null, // Clear lastRevealResult เมื่อเริ่ม level ใหม่
-      updatedAt: serverTimestamp(),
-    });
-
-    // สร้าง Player Answers ใหม่
-    const playerAnswers = buildPlayerAnswers(playerIds, playerNames, numbers, numbersPerPlayer);
-
-    for (const playerAnswer of playerAnswers) {
-      const docId = createAnswerId(playerAnswer.playerId, playerAnswer.answerIndex);
-      const docRef = doc(playerAnswersRef, docId);
-      batch.set(docRef, {
-        ...playerAnswer,
-        submittedAt: null,
+      // อัปเดต Game State
+      batch.update(sessionRef, {
+        currentLevel: currentLevel,
+        hearts: currentHearts,
+        currentRound: 1,
+        totalRounds: totalNumbers,
+        questionId: question.id,
+        questionText: question.questionsTH,
+        questionCreatedBy: question.createdBy ?? "", // เพิ่มผู้สร้างโจทย์
+        phase: 'writing', // เริ่มที่ Writing Phase ไม่มี timer
+        phaseEndTime: null, // ไม่ตั้ง timer ในช่วง Writing Phase
+        revealedNumbers: [],
+        lastRevealResult: null, // Clear lastRevealResult เมื่อเริ่ม level ใหม่
+        updatedAt: serverTimestamp(),
       });
 
-      console.log(`  📝 Preparing: ${docId} → number: ${playerAnswer.number}`);
-    }
+      // สร้าง Player Answers ใหม่
+      const playerAnswers = buildPlayerAnswers(playerIds, playerNames, numbers, numbersPerPlayer);
 
-    // Commit batch (atomic operation)
-    await batch.commit();
-    console.log(`✅ Batch committed: ${playerAnswers.length} player_answers created`);
+      for (const playerAnswer of playerAnswers) {
+        const docId = createAnswerId(playerAnswer.playerId, playerAnswer.answerIndex);
+        const docRef = doc(playerAnswersRef, docId);
+        batch.set(docRef, {
+          ...playerAnswer,
+          submittedAt: null,
+        });
+
+        console.log(`  📝 Preparing: ${docId} → number: ${playerAnswer.number}`);
+      }
+
+      return true;
+    });
+    if (!started) return true; // Another client already started this level.
 
     // Validation: ตรวจสอบว่าเลขซ้ำหรือไม่
     const validation = await validateUniqueNumbers(sessionId);
