@@ -5,7 +5,8 @@
 @layer base {
   /* Light (default) */
   :root {
-    color-scheme: light;
+    /* only = ห้าม Safari (Adaptive Dark Mode) ทาสีทับธีมสว่าง เว็บมีธีมมืดของตัวเองแล้ว */
+    color-scheme: light only;
     --color-bg: 252 247 248;
     --color-surface: 255 255 255;
     --color-surface-muted: 243 240 234;

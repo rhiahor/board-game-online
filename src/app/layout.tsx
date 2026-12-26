@@ -32,6 +32,7 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, title: "บอร์ดเกม" },
   title: "Party Game - Board Game",
   description: "Multiplayer party board game with real-time updates",
+  other: { "darkreader-lock": "true" }, // กันส่วนขยาย Dark Reader ทาสีทับธีมของเว็บ
 };
 
 export const viewport: Viewport = {

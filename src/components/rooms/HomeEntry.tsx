@@ -67,7 +67,7 @@ export function ResumeRoom() {
         {session.code && <strong className="block font-number text-body text-fg">{formatRoomCode(session.code)}</strong>}
       </p>
       <Button variant="secondary" className="px-4" loading={busy} onClick={resume}>กลับเข้าห้อง</Button>
-      <IconButton variant="ghost" icon={<LuX />} label="ไม่กลับห้องนี้" disabled={busy} onClick={forget} />
+      <IconButton variant="danger" icon={<LuX />} label="ไม่กลับห้องนี้" disabled={busy} onClick={forget} />
     </div>}
     {notice && <p role="status" className="mt-2 text-small">{notice}</p>}
   </div>;
