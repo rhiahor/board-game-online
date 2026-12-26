@@ -41,7 +41,7 @@ export function LogFilters({ filters: f, questions, loadOptions }: LogFiltersPro
         </Select>
       </div>
       <div id="more-filters" hidden={!open} className="mt-4 border-t-2 border-ink pt-4">
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-5">
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
           <div className="col-span-2 md:col-span-1">
             <Select label="ช่วงอายุ" value={f.selectedAgeRange} onChange={e => f.setSelectedAgeRange(e.target.value)}>
               <option value="all">ทั้งหมด</option>
@@ -50,8 +50,8 @@ export function LogFilters({ filters: f, questions, loadOptions }: LogFiltersPro
           </div>
           <Input label="เลขตั้งแต่" type="number" inputMode="numeric" min="1" max="100" placeholder="1" value={f.minNumber} onChange={e => f.setMinNumber(e.target.value)} />
           <Input label="ถึงเลข" type="number" inputMode="numeric" min="1" max="100" placeholder="100" value={f.maxNumber} onChange={e => f.setMaxNumber(e.target.value)} />
-          <Input label="ตั้งแต่วันที่" type="date" value={f.startDate} onChange={e => f.setStartDate(e.target.value)} />
-          <Input label="ถึงวันที่" type="date" value={f.endDate} onChange={e => f.setEndDate(e.target.value)} />
+          <div className="col-span-2 min-[360px]:col-span-1"><Input label="ตั้งแต่วันที่" type="date" value={f.startDate} onChange={e => f.setStartDate(e.target.value)} /></div>
+          <div className="col-span-2 min-[360px]:col-span-1"><Input label="ถึงวันที่" type="date" value={f.endDate} onChange={e => f.setEndDate(e.target.value)} /></div>
         </div>
       </div>
     </Panel>

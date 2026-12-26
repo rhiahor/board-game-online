@@ -90,7 +90,7 @@ export function Modal({
   if (!open || !mounted) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-modal flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-modal flex items-center justify-center py-4 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))]">
       <div
         aria-hidden
         className="absolute inset-0 animate-backdrop-in bg-backdrop/60"
@@ -104,7 +104,7 @@ export function Modal({
         aria-label={title ? undefined : ariaLabel}
         tabIndex={-1}
         className={cn(
-          "relative flex max-h-[90vh] w-full animate-modal-in flex-col rounded-lg border-2 border-ink bg-surface text-fg shadow-brutal-lg outline-none",
+          "relative flex max-h-[90dvh] w-full animate-modal-in flex-col rounded-lg border-2 border-ink bg-surface text-fg shadow-brutal-lg outline-none",
           sizes[size],
           className,
         )}

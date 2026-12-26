@@ -8,7 +8,7 @@ const cards = [
 
 const sizes = {
   sm: "h-20 w-14 -mx-1 text-h2",
-  lg: "h-32 w-[5.5rem] -mx-1.5 text-display md:h-56 md:w-40 md:-mx-3 md:text-number",
+  lg: "h-32 w-[5.5rem] -mx-1.5 text-display lg:h-56 lg:w-40 lg:-mx-3 lg:text-number",
 };
 
 /** การ์ดเลขของเกม Ito เรียงจากน้อยไปมาก busy = ยกขึ้นทีละใบ ใช้เป็นตัวโหลด */

@@ -9,7 +9,7 @@ export function AdminPage({ title, description, back, actions, children }: Admin
   return (
     <>
       {back && <Button href={back.href} variant="ghost" size="sm" icon={<LuArrowLeft aria-hidden />} className="-ml-3 mb-1">{back.label}</Button>}
-      <div className="mb-5 flex items-center justify-between gap-4 md:mb-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-3 md:mb-6">
         <div className="min-w-0">
           <Heading level="h1" className="break-words">{title}</Heading>
           {description && <Text variant="small" tone="muted" className="mt-1">{description}</Text>}

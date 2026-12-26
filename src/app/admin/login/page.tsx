@@ -9,6 +9,7 @@ import { ThemeToggle } from '@/components/theme';
 import { Alert, Button, Heading, NumberCards, Text } from '@/components/ui';
 import { auth } from '@/lib/firebase/config';
 import { isAdmin } from '@/lib/firebase/admin';
+import { cn } from '@/lib/utils/cn';
 
 const NOT_ADMIN = 'บัญชี Google นี้ไม่มีสิทธิ์ใช้หน้าแอดมิน ลองเลือกบัญชีอื่น';
 
@@ -115,7 +116,7 @@ export default function AdminLoginPage() {
 
           {error && <Alert tone="danger" className="mb-5">{error}</Alert>}
 
-          <Button variant="outline" size="lg" fullWidth loading={busy} className={busy ? "disabled:opacity-100" : undefined} disabled={rememberMe === null} icon={<FcGoogle aria-hidden className="h-6 w-6" />} onClick={login}>
+          <Button variant="outline" size="lg" fullWidth loading={busy} className={cn("px-3 sm:px-7", busy && "disabled:opacity-100")} disabled={rememberMe === null} icon={<FcGoogle aria-hidden className="h-6 w-6 shrink-0" />} onClick={login}>
             {stepLabels[step]}
           </Button>
           <p role="status" className="sr-only">{busy ? stepLabels[step] : ''}</p>

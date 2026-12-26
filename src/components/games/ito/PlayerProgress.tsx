@@ -43,13 +43,13 @@ export default function PlayerProgress({ label, done, total, players }: PlayerPr
       {waiting.length > 0 && <p role="status" className="mt-2 break-words text-small">กำลังรอ {waiting.join(" · ")}</p>}
       <div className="mt-2 flex flex-wrap gap-1.5">
         {players.map((p) => (
-          <Badge key={p.id} tone={p.done ? "success" : "neutral"}>
+          <Badge key={p.id} tone={p.done ? "success" : "neutral"} className="max-w-full">
             {p.done ? (
               <LuCheck className="h-3.5 w-3.5" aria-label="เสร็จแล้ว" />
             ) : (
               <LuHourglass className="h-3.5 w-3.5" aria-label="กำลังรอ" />
             )}
-            {p.name}
+            <span className="truncate">{p.name}</span>
             {p.detail && <span className="tabular-nums opacity-80">{p.detail}</span>}
           </Badge>
         ))}

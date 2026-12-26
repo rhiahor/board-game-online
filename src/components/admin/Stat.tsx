@@ -7,12 +7,16 @@ type StatProps = { label: string; value?: number | string; hint?: ReactNode; hre
 
 /** ตัวเลขสรุป value ว่าง = กำลังโหลด, มี href = กดได้ (มีเงา) */
 export function Stat({ label, value, hint, href }: StatProps) {
+  const text = typeof value === "number" ? value.toLocaleString() : value;
   const body = (
     <>
       <p className="text-small text-fg-muted">{label}</p>
-      {value === undefined
+      {text === undefined
         ? <Skeleton className="my-2 h-8 w-16" />
-        : <p className="font-number text-h1 font-bold tabular-nums md:text-h1-lg">{typeof value === "number" ? value.toLocaleString() : value}</p>}
+        : <div className="font-number text-h1 font-bold tabular-nums [container-type:inline-size] md:text-h1-lg">
+          {/* ย่อตามความกว้างกล่องและจำนวนตัวอักษร เลขยาวจึงไม่ล้น (1 ตัวกว้างราว 0.64em) */}
+          <p className="whitespace-nowrap" style={{ fontSize: `min(1em, ${100 / (text.length * 0.64)}cqi)` }}>{text}</p>
+        </div>}
       {hint && <p className="text-caption text-fg-muted">{hint}</p>}
     </>
   );

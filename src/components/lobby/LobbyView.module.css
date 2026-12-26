@@ -21,7 +21,7 @@
 .panelHeader h2 { margin-top: 6px; }
 .capacity { display: flex; align-items: center; gap: 4px; }
 .panelHint { color: rgb(var(--color-fg-muted)); font-size: 12px; line-height: 1.7; margin-block: 12px 20px; }
-.playerList { display: grid; gap: 12px; list-style: none; padding: 0; margin: 0; }
+.playerList { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; list-style: none; padding: 0; margin: 0; }
 .player { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px; border: 2px solid rgb(var(--color-ink) / .22); border-radius: 10px; }
 .player[data-self] { border-color: rgb(var(--color-ink)); background: rgb(var(--color-surface-muted)); }
 .avatar { display: grid; place-items: center; width: 40px; height: 40px; flex-shrink: 0; border: 2px solid rgb(var(--color-ink)); border-radius: 12px; color: rgb(var(--color-on-status)); font-weight: 700; font-size: 19px; transform: rotate(-4deg); }

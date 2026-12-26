@@ -205,7 +205,7 @@ export default function AdminQuestionsPage() {
             <Checkbox label={`เลือก ${q.questionsTH}`} checked={selected.has(q.id)} onChange={() => toggleOne(q.id)} className="-mt-2.5 sm:-mt-3" />
             <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-4 sm:flex-nowrap">
               <Text className="w-full break-words sm:w-auto sm:flex-1">{q.questionsTH}</Text>
-              <Text as="span" variant="small" tone="muted" className="min-w-0 flex-1 truncate sm:max-w-40">{q.createdBy}</Text>
+              <Text as="span" variant="small" tone="muted" className="min-w-16 flex-1 truncate sm:max-w-40">{q.createdBy}</Text>
               <div className="flex shrink-0 items-center gap-1">
                 <Switch label={`เปิดใช้ ${q.questionsTH}`} checked={!!q.isActive} disabled={busy} onChange={on => setActive([q], on)} />
                 <IconButton variant="ghost" icon={<LuPencil />} label={`แก้ไข ${q.questionsTH}`} onClick={() => openEditor(q)} />

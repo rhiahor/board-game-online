@@ -51,6 +51,7 @@
   }
 
   body {
+    overflow-wrap: break-word;
     @apply bg-bg font-body text-body text-fg;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
@@ -85,6 +86,13 @@
     @apply shadow-brutal transition-[transform,box-shadow] duration-fast ease-out;
     @apply hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-brutal-lg;
     @apply active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
+  }
+}
+
+/* คำยาวที่ไม่มีช่องว่าง เช่น ลิงก์ ต้องตัดได้แม้อยู่ในตารางหรือ flex */
+@layer utilities {
+  .break-words {
+    overflow-wrap: anywhere;
   }
 }
 

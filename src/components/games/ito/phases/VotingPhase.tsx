@@ -201,7 +201,7 @@ export default function VotingPhase({
                       )}
                     </div>
                     <div className="mt-auto flex w-full flex-wrap items-center gap-1.5 pt-2 text-caption font-semibold">
-                      <span className="opacity-80">{option.playerName}</span>
+                      <span className="min-w-0 break-words text-left opacity-80">{option.playerName}</span>
                       {isMine && <Badge tone="secondary">ของคุณ</Badge>}
                       {voterNames.length > 0 && (
                         <span className="ml-auto inline-flex items-center gap-1">

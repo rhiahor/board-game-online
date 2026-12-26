@@ -106,7 +106,7 @@ export default function AdminFeedbackPage() {
                   <span className="min-w-0 break-words font-semibold">{f.subject}</span>
                   <StatusBadge status={f.status} />
                 </span>
-                <span className="mt-1 line-clamp-2 text-small text-fg-muted">{f.description}</span>
+                <span className="mt-1 line-clamp-2 break-words text-small text-fg-muted">{f.description}</span>
                 <span className="mt-1 block text-caption text-fg-muted">{f.gameName}, {formatDate(f.createdAt)}</span>
               </button>
             </li>)}</ul>}

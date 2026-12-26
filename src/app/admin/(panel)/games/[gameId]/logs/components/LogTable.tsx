@@ -41,10 +41,10 @@ export function LogTable({ logs, questions, sortField, sortDirection, onSort, on
               <td className="py-1.5 pl-5 pr-4 font-number text-h3 font-bold tabular-nums">{log.number}</td>
               <td className="px-4 py-1.5">
                 <span className="flex min-w-40 flex-wrap items-center gap-2">
-                  <span className="break-words font-semibold">{log.answer}</span><LogBadges log={log} />
+                  <span className="min-w-0 break-words font-semibold">{log.answer}</span><LogBadges log={log} />
                 </span>
               </td>
-              <td className="px-4 py-1.5 text-fg-muted">{questions[log.questionId] || log.questionId}</td>
+              <td className="px-4 py-1.5 text-fg-muted"><span className="block min-w-32 break-words">{questions[log.questionId] || log.questionId}</span></td>
               <td className="whitespace-nowrap px-4 py-1.5 text-fg-muted">{formatDate(log.createdAt)}</td>
               <td className="py-1.5 pr-3"><span className="flex justify-end"><LogActions log={log} onEdit={onEdit} onDelete={onDelete} /></span></td>
             </tr>
