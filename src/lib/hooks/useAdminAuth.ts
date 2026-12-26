@@ -1,6 +1,6 @@
 /**
  * Custom Hook: useAdminAuth
- * ตรวจสอบการ login ของหน้า Admin: ถ้ายังไม่ login จะพาไปหน้า /admin/login
+ * ตรวจสอบการ login ของหน้า Admin: ถ้ายังไม่ login หรือไม่ใช่ Admin จะพาไปหน้า /admin/login
  * และเริ่มจับเวลา auto logout (useAdminActivity)
  */
 
@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { onAuthStateChanged, signOut, User } from 'firebase/auth';
 import { auth } from '@/lib/firebase/config';
+import { isAdmin } from '@/lib/firebase/admin';
 import { useAdminActivity } from './useAdminActivity';
 
 /**
@@ -27,6 +28,11 @@ export function useAdminAuth(onSignedIn?: (user: User) => void | Promise<void>) 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (currentUser) => {
       if (currentUser) {
+        // เน็ตมีปัญหาก็ให้ผ่านไปก่อน เพราะ firestore.rules เป็นตัวกันข้อมูลจริง
+        if (!(await isAdmin(currentUser).catch(() => true))) {
+          await signOut(auth); // callback นี้จะถูกเรียกอีกครั้งและพาไปหน้า login
+          return;
+        }
         setUser(currentUser);
         const pending = onSignedInRef.current?.(currentUser);
         if (pending) await pending;
