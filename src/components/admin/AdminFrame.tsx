@@ -44,7 +44,30 @@ function Brand() {
   );
 }
 
-function Menu({ email, onLogout }: { email: string | null; onLogout: () => void }) {
+/** รูปและชื่อจากบัญชี Google ไม่มีรูปหรือโหลดไม่ได้ = ตัวอักษรแรก */
+function Profile({ user }: { user: User }) {
+  const [broken, setBroken] = useState(false);
+  // บัญชีที่เคยใช้รหัสผ่านมาก่อนอาจมีรูปและชื่อเฉพาะในข้อมูลของ Google ที่ผูกไว้
+  const photo = user.photoURL ?? user.providerData.find(p => p.photoURL)?.photoURL;
+  const name = user.displayName ?? user.providerData.find(p => p.displayName)?.displayName;
+
+  return (
+    <div className="flex items-center gap-3 px-3 pb-2">
+      <span aria-hidden className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border-2 border-ink bg-secondary font-heading font-bold text-secondary-on">
+        {photo && !broken
+          // eslint-disable-next-line @next/next/no-img-element
+          ? <img src={photo} alt="" referrerPolicy="no-referrer" onError={() => setBroken(true)} className="h-full w-full object-cover" />
+          : (name || user.email || "?").charAt(0).toUpperCase()}
+      </span>
+      <div className="min-w-0">
+        {name && <p title={name} className="truncate text-small font-semibold">{name}</p>}
+        {user.email && <p title={user.email} className="truncate text-caption text-fg-muted">{user.email}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Menu({ user, onLogout }: { user: User; onLogout: () => void }) {
   const path = usePathname();
 
   async function logout() {
@@ -69,13 +92,13 @@ function Menu({ email, onLogout }: { email: string | null; onLogout: () => void 
         </ul>
       </nav>
       <div className="space-y-1 border-t-2 border-ink pt-3">
+        <Profile user={user} />
         <Link href="/" className={cn(itemClasses, idleClasses)}>
           <LuHouse aria-hidden className="h-5 w-5" />หน้าผู้เล่น
         </Link>
         <button type="button" onClick={logout} className={cn(itemClasses, idleClasses)}>
           <LuLogOut aria-hidden className="h-5 w-5" />ออกจากระบบ
         </button>
-        {email && <p title={email} className="truncate px-3 pt-2 text-caption text-fg-muted">{email}</p>}
       </div>
     </>
   );
@@ -95,7 +118,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
       <div className="min-h-screen bg-bg text-fg lg:pl-64">
         <aside className="fixed inset-y-0 left-0 hidden w-64 flex-col gap-6 overflow-y-auto border-r-2 border-ink bg-surface p-4 lg:flex">
           <div className="flex items-center justify-between"><Brand /><ThemeToggle /></div>
-          <Menu email={user.email} onLogout={logout} />
+          <Menu user={user} onLogout={logout} />
         </aside>
 
         <header className="sticky top-0 z-20 border-b-2 border-ink bg-surface pt-[env(safe-area-inset-top)] lg:hidden">
@@ -106,7 +129,7 @@ export function AdminFrame({ children }: { children: ReactNode }) {
           </div>
           {open && (
             <div className="flex max-h-[calc(100dvh-3.5rem)] flex-col gap-3 overflow-y-auto border-t-2 border-ink p-4">
-              <Menu email={user.email} onLogout={logout} />
+              <Menu user={user} onLogout={logout} />
             </div>
           )}
         </header>
