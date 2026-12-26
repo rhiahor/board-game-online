@@ -91,6 +91,7 @@ export default function AdminLoginPage() {
                 type="email"
                 id="email"
                 value={email}
+                autoComplete="username"
                 onChange={(e) => setEmail(e.target.value)}
                 required
                 className="w-full px-4 py-2.5 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-600 focus:border-transparent transition-all"
@@ -108,6 +109,7 @@ export default function AdminLoginPage() {
                   type={showPassword ? 'text' : 'password'}
                   id="password"
                   value={password}
+                  autoComplete="current-password"
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   className="w-full px-4 py-2.5 pr-12 rounded-lg border border-gray-300 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-slate-600 focus:border-transparent transition-all"
@@ -116,7 +118,8 @@ export default function AdminLoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700 transition-colors"
+                  aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                  className="absolute right-0 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center text-gray-500 hover:text-gray-700 transition-colors"
                 >
                   {showPassword ? (
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -133,7 +136,7 @@ export default function AdminLoginPage() {
             </div>
 
             {/* Remember Me */}
-            <div className="flex items-center">
+            <div className="flex min-h-11 items-center">
               <input
                 type="checkbox"
                 id="rememberMe"
@@ -141,7 +144,7 @@ export default function AdminLoginPage() {
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="w-4 h-4 text-slate-700 border-gray-300 rounded focus:ring-2 focus:ring-slate-600 cursor-pointer"
               />
-              <label htmlFor="rememberMe" className="ml-2 text-sm text-gray-700 cursor-pointer">
+              <label htmlFor="rememberMe" className="flex min-h-11 items-center pl-2 text-sm text-gray-700 cursor-pointer">
                 จำการเข้าสู่ระบบ
               </label>
             </div>
@@ -160,7 +163,7 @@ export default function AdminLoginPage() {
           <div className="mt-6 text-center">
             <button
               onClick={() => router.push('/')}
-              className="text-gray-600 hover:text-gray-900 transition-colors text-sm inline-flex items-center gap-1"
+              className="min-h-11 text-gray-600 hover:text-gray-900 transition-colors text-sm inline-flex items-center gap-1"
             >
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
