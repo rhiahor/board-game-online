@@ -15,11 +15,11 @@ export function preferences(): Preferences {
 let audio: AudioContext | undefined;
 
 // Browsers require a user gesture before playback.
-export function unlockSound() {
+export async function unlockSound() {
   if (!window.AudioContext || audio?.state === 'running') return;
   try {
     audio ??= new AudioContext();
-    void audio.resume().catch(() => {});
+    await audio.resume();
   } catch { /* Sound is optional. */ }
 }
 

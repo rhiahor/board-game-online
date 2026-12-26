@@ -67,7 +67,7 @@ export function LogFilters({
           <select
             value={selectedAgeRange}
             onChange={(e) => setSelectedAgeRange(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">ทั้งหมด</option>
             <option value="1-10">1-10</option>
@@ -92,7 +92,7 @@ export function LogFilters({
             onFocus={loadOptions}
             value={selectedQuestion}
             onChange={(e) => setSelectedQuestion(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">ทั้งหมด</option>
             {Object.entries(questions).map(([id, question]) => (
@@ -111,7 +111,7 @@ export function LogFilters({
           <select
             value={selectedEditStatus}
             onChange={(e) => setSelectedEditStatus(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">ทั้งหมด</option>
             <option value="edited">แก้ไขแล้ว</option>
@@ -127,7 +127,7 @@ export function LogFilters({
           <select
             value={selectedTestStatus}
             onChange={(e) => setSelectedTestStatus(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           >
             <option value="all">ทั้งหมด</option>
             <option value="test">คำตอบทดสอบ</option>
@@ -147,7 +147,7 @@ export function LogFilters({
             value={minNumber}
             onChange={(e) => setMinNumber(e.target.value)}
             placeholder="1-100"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
 
@@ -163,7 +163,7 @@ export function LogFilters({
             value={maxNumber}
             onChange={(e) => setMaxNumber(e.target.value)}
             placeholder="1-100"
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
 
@@ -176,7 +176,7 @@ export function LogFilters({
             type="date"
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
 
@@ -189,7 +189,7 @@ export function LogFilters({
             type="date"
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+            className="min-h-11 w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
           />
         </div>
       </div>
@@ -204,7 +204,7 @@ export function LogFilters({
         {hasActiveFilters && (
           <button
             onClick={onResetFilters}
-            className="px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
+            className="min-h-11 px-4 py-2 text-sm font-medium text-gray-700 bg-gray-100 hover:bg-gray-200 rounded-lg transition-colors"
           >
             ล้างตัวกรอง
           </button>

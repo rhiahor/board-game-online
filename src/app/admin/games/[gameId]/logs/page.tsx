@@ -139,13 +139,13 @@ export default function ItoGameLogsPage() {
             <div className="flex gap-2 mt-6 justify-center">
               <button
                 onClick={() => setDisplayCount(prev => prev + LOAD_MORE_COUNT)}
-                className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
+                className="min-h-11 px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
               >
                 โหลดเพิ่มเติม ({LOAD_MORE_COUNT} รายการ)
               </button>
               <button
                 onClick={() => setDisplayCount(filters.filteredCount)}
-                className="px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
+                className="min-h-11 px-4 py-2 bg-green-600 hover:bg-green-700 text-white rounded-lg transition-colors"
               >
                 โหลดทั้งหมด ({filters.filteredCount} รายการ)
               </button>

@@ -77,13 +77,28 @@ function buildPlayerAnswers(
  */
 export async function updateSessionPhase(
   sessionId: string,
+  from: PhaseStep,
   phase: ItoGamePhase,
   extra: Partial<Pick<ItoGameState, 'status'>> = {}
 ): Promise<void> {
-  await updateDoc(gameSessionRef(sessionId), {
-    phase,
-    ...extra,
-    updatedAt: serverTimestamp(),
+  await advanceFrom(sessionId, from, { phase, ...extra });
+}
+
+/** จุดของเกมที่ client เห็นตอนสั่งเปลี่ยนช่วง */
+type PhaseStep = Pick<ItoGameState, 'phase'> & Partial<Pick<ItoGameState, 'currentLevel' | 'revealedNumbers'>>;
+
+/**
+ * Every client drives the same transition. A phone that slept or lost its
+ * connection may ask late, so write only if the game is still at that step.
+ */
+async function advanceFrom(sessionId: string, from: PhaseStep, changes: Record<string, unknown>): Promise<void> {
+  const ref = gameSessionRef(sessionId);
+  await runTransaction(db, async transaction => {
+    const current = await transaction.get(ref);
+    if (current.get('phase') !== from.phase ||
+        (from.currentLevel !== undefined && current.get('currentLevel') !== from.currentLevel) ||
+        (from.revealedNumbers && (current.get('revealedNumbers') ?? []).length !== from.revealedNumbers.length)) return;
+    transaction.update(ref, { ...changes, updatedAt: serverTimestamp() });
   });
 }
 
@@ -752,19 +767,16 @@ export async function checkAllAnswersSubmitted(sessionId: string): Promise<boole
 /**
  * เปลี่ยน Phase เป็น Voting
  */
-export async function startVotingPhase(sessionId: string, roomId: string): Promise<boolean> {
+export async function startVotingPhase(sessionId: string, roomId: string, from: PhaseStep): Promise<boolean> {
   try {
-    const sessionRef = gameSessionRef(sessionId);
-
     // ดึง timeLimit จาก room
     const timeLimitMinutes = await getTimeLimitFromRoom(roomId);
     const phaseEndTime = new Date(Date.now() + timeLimitMinutes * 60 * 1000);
 
-    await updateDoc(sessionRef, {
+    await advanceFrom(sessionId, from, {
       phase: 'voting',
       phaseEndTime: Timestamp.fromDate(phaseEndTime),
       lastRevealResult: null, // Clear lastRevealResult เมื่อเข้า voting phase ใหม่
-      updatedAt: serverTimestamp(),
     });
 
     console.log('✅ Voting phase started:', sessionId);

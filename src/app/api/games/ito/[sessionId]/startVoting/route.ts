@@ -16,14 +16,14 @@ export async function POST(
   try {
     const { sessionId } = await context.params;
     const body = await request.json();
-    const { roomId } = body;
+    const { roomId, currentLevel } = body;
 
     if (!roomId) {
       return apiError('roomId is required', 400);
     }
 
     // เริ่ม Voting Phase และตั้ง timer
-    const success = await startVotingPhase(sessionId, roomId);
+    const success = await startVotingPhase(sessionId, roomId, { phase: 'writing', currentLevel });
 
     if (!success) {
       return apiError('Failed to start voting phase', 500);

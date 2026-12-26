@@ -7,7 +7,7 @@
 
 import { notify } from "@/components/ui/Notices";
 import { cue } from "@/components/mobile/feedback";
-import { useState, useEffect, useRef, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
 import { useItoGame } from "@/lib/hooks/useItoGame";
 import { useVotes } from "@/lib/hooks/useVotes";
 import { useReadyStatus } from "@/lib/hooks/useReadyStatus";
@@ -166,6 +166,7 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
         try {
           const response = await requestJson(`/api/games/ito/${sessionId}/startVoting`, {
             roomId: gameState.roomId,
+            currentLevel: gameState.currentLevel,
           });
 
           if (!response.ok) {
@@ -305,7 +306,8 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
   }, [timeLeft, gameState, revealing, playerAnswers, handleRevealVotes]);
 
   // Count remaining time (เฉพาะ Voting Phase เท่านั้น)
-  useEffect(() => {
+  // Layout effect: set the time before paint so the clock never flashes 0:00.
+  useLayoutEffect(() => {
     if (phaseEndTimeMs === undefined) {
       setTimeLeft(0);
       return;
@@ -317,15 +319,13 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
       return;
     }
 
-    const interval = setInterval(() => {
-      const now = Date.now();
-      const diff = Math.max(0, Math.floor((phaseEndTimeMs - now) / 1000));
+    const tick = () => {
+      const diff = Math.max(0, Math.floor((phaseEndTimeMs - Date.now()) / 1000));
       setTimeLeft(diff);
-
-      if (diff === 0) {
-        clearInterval(interval);
-      }
-    }, 1000);
+      if (diff === 0) clearInterval(interval);
+    };
+    const interval = setInterval(tick, 1000);
+    tick();
 
     return () => clearInterval(interval);
   }, [phaseEndTimeMs, phase]);
@@ -334,20 +334,32 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
   useEffect(() => {
     if (!gameState || gameState.phase !== "reveal") return;
 
-    const timer = setTimeout(async () => {
+    let stopped = false;
+    let timer = setTimeout(advance, REVEAL_SECONDS * 1000);
+
+    async function advance() {
+      if (!gameState) return;
       const allRevealedInLevel =
         gameState.revealedNumbers.length >= gameState.totalRounds;
 
-      if (gameState.status === "lost" || gameState.status === "won") {
-        await updateSessionPhase(sessionId, "finished");
-      } else if (allRevealedInLevel) {
-        await updateSessionPhase(sessionId, "levelComplete");
-      } else {
-        await startVotingPhase(sessionId, gameState.roomId);
+      try {
+        if (gameState.status === "lost" || gameState.status === "won") {
+          await updateSessionPhase(sessionId, gameState, "finished");
+        } else if (allRevealedInLevel) {
+          await updateSessionPhase(sessionId, gameState, "levelComplete");
+        } else if (!await startVotingPhase(sessionId, gameState.roomId, gameState)) {
+          throw new Error("Voting did not start");
+        }
+      } catch (error) {
+        console.error("Failed to leave reveal, retrying:", error);
+        if (!stopped) timer = setTimeout(advance, 3000);
       }
-    }, REVEAL_SECONDS * 1000);
+    }
 
-    return () => clearTimeout(timer);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+    };
   }, [gameState, sessionId]);
 
   // Auto-check if all players ready (levelComplete phase)
@@ -364,7 +376,7 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
 
           // All levels completed - finish game
           if (gameState.currentLevel >= gameState.totalLevels) {
-            await updateSessionPhase(sessionId, "finished", { status: "won" });
+            await updateSessionPhase(sessionId, gameState, "finished", { status: "won" });
             return;
           }
 

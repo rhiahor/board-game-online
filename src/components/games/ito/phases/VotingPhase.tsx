@@ -216,7 +216,7 @@ export default function VotingPhase({
             </div>
 
             {/* ปุ่มยืนยัน: ลอยติดล่างจอ เห็นตลอดขณะเลื่อนดูคำใบ้ */}
-            <div className="sticky bottom-3 z-10 mt-4 rounded-md border-2 border-ink bg-surface p-2 shadow-brutal">
+            <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 mt-4 rounded-md border-2 border-ink bg-surface p-2 shadow-brutal">
               {selectedOption && (
                 <p className="mb-2 truncate px-1 text-small">
                   <span className="text-fg-muted">เลือก: </span>

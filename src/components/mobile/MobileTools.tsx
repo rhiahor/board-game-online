@@ -80,12 +80,10 @@ export default function MobileTools() {
   useEffect(() => {
     document.documentElement.toggleAttribute("data-reduce-motion", !options.motion);
     if (!options.sound) return;
-    document.addEventListener("pointerdown", unlockSound);
-    document.addEventListener("keydown", unlockSound);
-    return () => {
-      document.removeEventListener("pointerdown", unlockSound);
-      document.removeEventListener("keydown", unlockSound);
-    };
+    // On touch screens pointerdown is not a user gesture, so audio stays locked.
+    const gestures = ["pointerup", "touchend", "click", "keydown"];
+    gestures.forEach(type => document.addEventListener(type, unlockSound, true));
+    return () => gestures.forEach(type => document.removeEventListener(type, unlockSound, true));
   }, [options.motion, options.sound]);
 
   useEffect(() => {
@@ -149,7 +147,7 @@ export default function MobileTools() {
           })}
         </div>
         <p className="text-small text-fg-muted">หากเครื่องตั้งค่าลดการเคลื่อนไหว เกมจะใช้ค่านั้นเสมอ</p>
-        {(options.sound || options.vibrate) && <Button variant="outline" fullWidth onClick={() => { unlockSound(); cue(options); }}>ลองเสียงและการสั่น</Button>}
+        {(options.sound || options.vibrate) && <Button variant="outline" fullWidth onClick={async () => { if (options.sound) await unlockSound(); cue(options); }}>ลองเสียงและการสั่น</Button>}
         {!installed && <Button fullWidth icon={<LuDownload />} onClick={() => setPanel("install")}>ติดตั้งบนหน้าจอหลัก</Button>}
       </div> : panel === "install" && <div className="space-y-4">
         {installed ? <p>คุณกำลังใช้แอปจากหน้าจอหลักแล้ว</p> : <>

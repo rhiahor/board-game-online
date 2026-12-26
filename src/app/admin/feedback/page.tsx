@@ -87,11 +87,11 @@ export default function AdminFeedbackPage() {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
-        return <span className="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 flex items-center gap-1"><FaClock className="text-xs" /> รอดำเนินการ</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800 inline-flex shrink-0 items-center gap-1"><FaClock className="text-xs" /> รอดำเนินการ</span>;
       case 'reviewed':
-        return <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 flex items-center gap-1"><FaEye className="text-xs" /> ตรวจสอบแล้ว</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-medium bg-blue-100 text-blue-800 inline-flex shrink-0 items-center gap-1"><FaEye className="text-xs" /> ตรวจสอบแล้ว</span>;
       case 'resolved':
-        return <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 flex items-center gap-1"><FaCheck className="text-xs" /> เสร็จสิ้น</span>;
+        return <span className="px-3 py-1 rounded-full text-xs font-medium bg-green-100 text-green-800 inline-flex shrink-0 items-center gap-1"><FaCheck className="text-xs" /> เสร็จสิ้น</span>;
       default:
         return <span className="px-3 py-1 rounded-full text-xs font-medium bg-gray-100 text-gray-800">{status}</span>;
     }
@@ -141,21 +141,21 @@ export default function AdminFeedbackPage() {
                     <button
                       onClick={() => handleStatusUpdate(selectedFeedback.id!, 'pending')}
                       disabled={updating || selectedFeedback.status === 'pending'}
-                      className="px-3 py-2 text-sm rounded-lg border-2 border-yellow-500 text-yellow-700 hover:bg-yellow-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="min-h-11 px-3 py-2 text-sm rounded-lg border-2 border-yellow-500 text-yellow-700 hover:bg-yellow-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       รอดำเนินการ
                     </button>
                     <button
                       onClick={() => handleStatusUpdate(selectedFeedback.id!, 'reviewed')}
                       disabled={updating || selectedFeedback.status === 'reviewed'}
-                      className="px-3 py-2 text-sm rounded-lg border-2 border-blue-500 text-blue-700 hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="min-h-11 px-3 py-2 text-sm rounded-lg border-2 border-blue-500 text-blue-700 hover:bg-blue-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       ตรวจสอบแล้ว
                     </button>
                     <button
                       onClick={() => handleStatusUpdate(selectedFeedback.id!, 'resolved')}
                       disabled={updating || selectedFeedback.status === 'resolved'}
-                      className="px-3 py-2 text-sm rounded-lg border-2 border-green-500 text-green-700 hover:bg-green-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                      className="min-h-11 px-3 py-2 text-sm rounded-lg border-2 border-green-500 text-green-700 hover:bg-green-50 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                     >
                       เสร็จสิ้น
                     </button>
@@ -164,7 +164,7 @@ export default function AdminFeedbackPage() {
                   <button
                     onClick={() => handleDelete(selectedFeedback.id!)}
                     disabled={updating}
-                    className="w-full px-4 py-2 text-sm rounded-lg bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                    className="min-h-11 w-full px-4 py-2 text-sm rounded-lg bg-red-600 hover:bg-red-700 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
                   >
                     <FaTrash /> ลบ Feedback
                   </button>

@@ -114,7 +114,7 @@ export default function LevelCompletePhase({
       </div>
 
       {/* พร้อมไปต่อ: ปุ่มหลักลอยติดล่างจอ */}
-      <div className="sticky bottom-3 z-10 mb-4 md:mb-6">
+      <div className="sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 mb-4 md:mb-6">
         {!isPlayerReady ? (
           <Button
             size="lg"
