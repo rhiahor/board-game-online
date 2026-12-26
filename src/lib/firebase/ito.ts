@@ -1292,7 +1292,7 @@ export async function updateGameLogAnswer(
     await updateDoc(logRef, {
       answer: newAnswer,
       isEdited: true,
-      previousAnswer: currentData.isEdited ? currentData.previousAnswer : currentAnswer,
+      previousAnswer: (currentData.isEdited && currentData.previousAnswer) || currentAnswer,
       isTest, // อัพเดท isTest ด้วย
     });
 

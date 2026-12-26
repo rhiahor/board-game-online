@@ -39,7 +39,7 @@ export default function HomeEntry() {
     </Button>}
     {notice && <p role="status">{notice}</p>}
     <form action="/join-room" className="flex flex-wrap items-center gap-2">
-      <input aria-label="รหัสห้อง 6 หลัก" className="min-w-0 w-40 grow rounded-xl border-2 border-ink bg-surface px-3 py-3 text-center font-number text-fg transition-shadow duration-fast focus:shadow-brutal-sm"
+      <input aria-label="รหัสห้อง 6 หลัก" className="min-w-0 w-40 grow rounded-lg border-2 border-ink bg-surface px-3 py-3 text-center font-number text-fg transition-shadow duration-fast focus:shadow-brutal-sm"
         inputMode="numeric" placeholder="รหัสห้อง 6 หลัก" value={formatRoomCode(code)}
         onChange={e => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))} />
       <input type="hidden" name="code" value={code} />

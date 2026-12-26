@@ -24,10 +24,6 @@ const config: Config = {
       md: "12px",
       lg: "16px",
       full: "9999px",
-      // legacy: ใช้แค่หน้า admin ลบออกเมื่อย้าย admin มาใช้ธีม
-      xl: "16px",
-      "2xl": "16px",
-      "3xl": "16px",
     },
     extend: {
       colors: {
@@ -75,6 +71,10 @@ const config: Config = {
           from: { opacity: "0" },
           to: { opacity: "1" },
         },
+        deal: {
+          "0%, 60%, 100%": { transform: "translateY(0)" },
+          "25%": { transform: "translateY(-14px)" },
+        },
         "modal-in": {
           from: { opacity: "0", transform: "translateY(8px)" },
           to: { opacity: "1", transform: "translateY(0)" },
@@ -83,6 +83,7 @@ const config: Config = {
       animation: {
         "fade-in": "fade-in 200ms ease-out both",
         "backdrop-in": "backdrop-in 200ms ease-out both",
+        deal: "deal 1.2s ease-in-out infinite",
         "modal-in": "modal-in 200ms ease-out both",
       },
     },

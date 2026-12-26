@@ -177,6 +177,7 @@ board-game/
 - Google sign-in only (Firebase Authentication → Sign-in method → Google)
 - Each admin needs a user in Firebase Authentication and a document in the Firestore `admins` collection whose ID is their lowercase email. Add both from the Firebase Console.
 - Login page: `/admin/login`
+- UI rules and shared components: [docs/admin-ui.md](docs/admin-ui.md)
 
 ### Admin Features
 

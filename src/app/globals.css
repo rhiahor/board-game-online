@@ -3,9 +3,8 @@
 @tailwind utilities;
 
 @layer base {
-  /* Light (default) — .theme-light forces light inside a .dark page (admin) */
-  :root,
-  .dark .theme-light {
+  /* Light (default) */
+  :root {
     color-scheme: light;
     --color-bg: 252 247 248;
     --color-surface: 255 255 255;
@@ -76,6 +75,11 @@
 }
 
 @layer components {
+  /* กล่องพื้นสี primary: เส้นขอบและเงาข้างในเป็นสีเข้มเสมอ แม้อยู่ในโหมดมืด */
+  .on-primary {
+    --color-ink: var(--color-on-primary);
+  }
+
   /* ยกขึ้นตอน hover, ยุบลงตอนกด — ใช้กับปุ่มและ card ที่กดได้ */
   .brutal-press {
     @apply shadow-brutal transition-[transform,box-shadow] duration-fast ease-out;

@@ -4,15 +4,8 @@ import { useState } from 'react';
 import { saveAge } from '@/lib/utils/ageStorage';
 import { Alert, Button, Heading, Modal, Text } from '@/components/ui';
 import { getErrorMessage } from '@/lib/utils/error';
+import { AGE_RANGES } from '@/constants/age';
 
-const AGE_RANGES = [
-  { label: 'ต่ำกว่า 18 ปี', value: '0-17' },
-  { label: '18-24 ปี', value: '18-24' },
-  { label: '25-34 ปี', value: '25-34' },
-  { label: '35-44 ปี', value: '35-44' },
-  { label: '45-54 ปี', value: '45-54' },
-  { label: '55 ปีขึ้นไป', value: '55+' },
-];
 
 export default function AgeModal() {
   const [isOpen, setIsOpen] = useState(false);

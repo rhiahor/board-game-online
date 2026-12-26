@@ -52,6 +52,7 @@ export function useItoGameLogs(enabled: boolean, size: number, source: LogSource
   const [head, setHead] = useState<QueryDocumentSnapshot[] | null>(null);
   const [logs, setLogs] = useState<ItoGameLog[]>([]);
   const [counts, setCounts] = useState({ total: 0, test: 0, edited: 0 });
+  const [counted, setCounted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [revision, setRevision] = useState(0);
@@ -66,7 +67,9 @@ export function useItoGameLogs(enabled: boolean, size: number, source: LogSource
       const id = ++request;
       setHead(snapshot.docs);
       totals().then(result => {
-        if (active && request === id) setCounts(result);
+        if (!active || request !== id) return;
+        setCounts(result);
+        setCounted(true);
       }).catch(fail);
     }, fail);
     return () => { active = false; stop(); };
@@ -114,7 +117,7 @@ export function useItoGameLogs(enabled: boolean, size: number, source: LogSource
     return () => { active = false; clearTimeout(timer); };
   }, [enabled, liveHead, requested, source, value, upper, revision]);
 
-  return { logs, counts, loading, error, refresh, stale: source !== 'recent' && snapshotHead !== head };
+  return { logs, counts, counted, loading, error, refresh, stale: source !== 'recent' && snapshotHead !== head };
 }
 
 export function useItoQuestions(visible: ItoGameLog[]) {

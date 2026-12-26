@@ -7,16 +7,17 @@ import { Modal } from "./Modal";
 import { Button } from "./Button";
 import { IconButton } from "./IconButton";
 
-type Prompt = { message: string; action: string; resolve: (ok: boolean) => void };
+type Prompt = { message: string; action: string; danger: boolean; resolve: (ok: boolean) => void };
 type Toast = { message: string; success: boolean };
 
 export function notify(message: string, success = false) {
   window.dispatchEvent(new CustomEvent<Toast>("board:toast", { detail: { message, success } }));
 }
 
-export function ask(message: string, action: string) {
+/** danger = การกระทำที่ย้อนกลับไม่ได้ ปุ่มยืนยันจะเป็นสีแดง */
+export function ask(message: string, action: string, danger = false) {
   return new Promise<boolean>(resolve => {
-    window.dispatchEvent(new CustomEvent<Prompt>("board:confirm", { detail: { message, action, resolve } }));
+    window.dispatchEvent(new CustomEvent<Prompt>("board:confirm", { detail: { message, action, danger, resolve } }));
   });
 }
 
@@ -65,7 +66,7 @@ export default function Notices() {
     <Modal open={!!prompt} onClose={() => finish(false)} title={prompt?.action} size="sm"
       footer={<>
         <Button variant="outline" onClick={() => finish(false)}>ยกเลิก</Button>
-        <Button onClick={() => finish(true)}>{prompt?.action}</Button>
+        <Button variant={prompt?.danger ? "danger" : "primary"} onClick={() => finish(true)}>{prompt?.action}</Button>
       </>}>
       <p className="whitespace-pre-line break-words">{prompt?.message}</p>
     </Modal>
