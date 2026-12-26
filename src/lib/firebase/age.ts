@@ -11,6 +11,7 @@ import {
   Timestamp,
 } from 'firebase/firestore';
 import { db } from './config';
+import { getBrowser } from '../utils/browser';
 
 export interface UserAnalytics {
   // Demographics
@@ -19,7 +20,7 @@ export interface UserAnalytics {
   // Device Information
   deviceType: 'mobile' | 'tablet' | 'desktop' | 'unknown';
   os: string; // iOS, Android, Windows, macOS, Linux
-  browser: string; // Chrome, Safari, Firefox, Edge
+  browser: string; // Chrome, Safari, Firefox, Edge หรือชื่อแอป เช่น LINE
 
   // Screen Information
   screenWidth: number;
@@ -67,21 +68,6 @@ function getOS(userAgent: string, platform: string): string {
   if (/win/.test(ua) || platform.includes('Win')) return 'Windows';
   if (/mac/.test(ua) || platform.includes('Mac')) return 'macOS';
   if (/linux/.test(ua) || platform.includes('Linux')) return 'Linux';
-
-  return 'Unknown';
-}
-
-/**
- * ตรวจสอบ Browser จาก userAgent
- */
-function getBrowser(userAgent: string): string {
-  const ua = userAgent;
-
-  if (ua.includes('Edg/')) return 'Edge';
-  if (ua.includes('Chrome/') && !ua.includes('Edg/')) return 'Chrome';
-  if (ua.includes('Safari/') && !ua.includes('Chrome/')) return 'Safari';
-  if (ua.includes('Firefox/')) return 'Firefox';
-  if (ua.includes('Opera/') || ua.includes('OPR/')) return 'Opera';
 
   return 'Unknown';
 }

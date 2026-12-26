@@ -6,7 +6,7 @@ import {
   Alert, Badge, Button, Card, Checkbox, EmptyState, FilterTabs, Heading, IconButton, Input, Modal, NumberCards, PageShell, Panel, PlayerChip, SearchInput, Select,
   SkeletonRows, Spinner, Switch, Text, Textarea, type ButtonVariant, type Tone,
 } from "@/components/ui";
-import { BarList, BulkBar, Pagination, Stat, StatGrid } from "@/components/admin";
+import { BarList, BulkBar, Pagination, SplitBar, Stat, StatGrid } from "@/components/admin";
 
 const variants: ButtonVariant[] = ["primary", "secondary", "outline", "ghost", "danger"];
 const tones: Tone[] = ["neutral", "primary", "secondary", "success", "warning", "danger"];
@@ -101,7 +101,8 @@ export default function UiShowcase() {
           <Panel title="Panel"><div className="flex items-center gap-6"><Checkbox label="ตัวอย่าง" defaultChecked /><Switch label="ตัวอย่าง" checked={on} onChange={setOn} /></div></Panel>
           <Panel padded={false}><SkeletonRows rows={2} /></Panel>
           <Panel><EmptyState title="ไม่มีข้อมูล" hint="บอกสิ่งที่ทำต่อได้" /></Panel>
-          <BarList title="BarList" data={{ มือถือ: 7, คอมพิวเตอร์: 3 }} total={10} />
+          <Panel title="BarList"><BarList label="ตัวอย่าง" data={{ มือถือ: 7, คอมพิวเตอร์: 3 }} total={10} /></Panel>
+          <Panel title="SplitBar"><SplitBar label="ตัวอย่าง" data={{ มือถือ: 7, คอมพิวเตอร์: 3 }} /></Panel>
           <Pagination page={page} pages={3} onChange={setPage} />
           <NumberCards busy />
         </section>

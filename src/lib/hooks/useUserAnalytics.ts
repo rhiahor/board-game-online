@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import {
-  average, collection, getAggregateFromServer, getCountFromServer,
+  collection, getCountFromServer,
   getDocs, limit, onSnapshot, orderBy, query, startAfter, where,
 } from 'firebase/firestore';
 import { db } from '@/lib/firebase/config';
+import { getBrowser } from '@/lib/utils/browser';
 
 const events = collection(db, 'user_analytics');
 
@@ -25,21 +26,25 @@ async function distribution(field: string) {
   return groups;
 }
 
+// รายการเก่าบันทึกแอปอย่าง LINE เป็น Unknown จึงอ่าน userAgent ที่เก็บไว้มาแยกใหม่ (ไม่แก้ข้อมูลเดิม)
+let resolved: { count: number; names: string[] } | undefined;
+async function browserDistribution() {
+  const { Unknown: count = 0, ...groups } = await distribution('browser');
+  if (count && resolved?.count !== count) {
+    const old = await getDocs(query(events, where('browser', '==', 'Unknown')));
+    resolved = { count, names: old.docs.map(d => getBrowser(String(d.get('userAgent') ?? ''))) };
+  }
+  if (count) for (const name of resolved!.names) groups[name] = (groups[name] ?? 0) + 1;
+  return groups;
+}
+
 async function summarize() {
-  const [summary, widths, heights, ageRanges, deviceTypes, osList, browsers] = await Promise.all([
+  const [summary, ageRanges, deviceTypes, osList, browsers] = await Promise.all([
     getCountFromServer(query(events, orderBy('timestamp'))),
-    getAggregateFromServer(events, { width: average('screenWidth') }),
-    getAggregateFromServer(events, { height: average('screenHeight') }),
-    distribution('ageRange'), distribution('deviceType'), distribution('os'), distribution('browser'),
+    distribution('ageRange'), distribution('deviceType'), distribution('os'), browserDistribution(),
   ]);
   const total = summary.data().count;
-  const { width } = widths.data();
-  const { height } = heights.data();
-  return total ? {
-    total, ageRanges, deviceTypes, osList, browsers,
-    avgScreenWidth: Math.round(width ?? 0),
-    avgScreenHeight: Math.round(height ?? 0),
-  } : null;
+  return total ? { total, ageRanges, deviceTypes, osList, browsers } : null;
 }
 
 export function useUserAnalytics(enabled: boolean) {

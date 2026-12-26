@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Children, type ReactNode } from "react";
 import { Skeleton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
@@ -24,6 +24,12 @@ export function Stat({ label, value, hint, href }: StatProps) {
   return href ? <Link href={href} className={cn(classes, "brutal-press")}>{body}</Link> : <div className={classes}>{body}</div>;
 }
 
+/** 3 ตัวเรียงแถวเดียวบนจอกว้าง บนมือถือตัวสุดท้ายเต็มแถว นอกนั้นแถวละ 4 */
 export function StatGrid({ label, children }: { label: string; children: ReactNode }) {
-  return <section aria-label={label} className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">{children}</section>;
+  const three = Children.count(children) === 3;
+  return (
+    <section aria-label={label} className={cn("grid grid-cols-2 gap-3 md:gap-4", three ? "sm:grid-cols-3 max-sm:[&>:last-child]:col-span-2" : "lg:grid-cols-4")}>
+      {children}
+    </section>
+  );
 }
