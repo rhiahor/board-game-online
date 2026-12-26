@@ -208,7 +208,7 @@ export default function JoinRoomPage() {
       </form>
 
       {/* Info Box */}
-      <Alert tone="info" className="mt-6 md:mt-8">
+      <Alert tone="info" className="mt-6 max-[700px]:hidden md:mt-8">
         <span className="font-semibold">คำแนะนำ:</span>{" "}
         รหัสห้องเป็นตัวเลข 6 หลักที่ได้รับจากผู้สร้างห้อง
       </Alert>

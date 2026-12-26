@@ -51,9 +51,17 @@
 @keyframes dealFront { from { opacity: 0; transform: translate(15px, 55px) rotate(-8deg); } to { opacity: 1; transform: rotate(10deg); } }
 @keyframes diceBob { 0%, 100% { transform: translateY(0) rotate(-12deg); } 50% { transform: translateY(-9px) rotate(-4deg); } }
 @media (max-width: 1000px) { .hero { gap: 0; } .cardBack { left: 10px; } .cardFront { left: 125px; } .chip { right: 5px; } .howTo { gap: 20px; grid-template-columns: 1fr; } }
-@media (max-width: 700px) { .header, .main, .footer { width: calc(100% - 36px); } .header { padding-block: 18px; } .brandTag { display: none; } .hero { grid-template-columns: 1fr; padding-block: 35px 30px; } .title { font-size: 52px; } .description { font-size: 15px; } .tableScene { width: 360px; max-width: 100%; height: 370px; margin: 25px auto 0; } .tableRing { width: 290px; height: 290px; } .cardBack, .cardFront { width: 175px; height: 250px; } .cardBack { left: 28px; top: 50px; } .cardFront { left: 140px; top: 65px; padding: 12px; } .cardArt { height: 90px; font-size: 62px; } .cardFront strong { font-size: 25px; } .cardBottom { font-size: 6px; } .sceneLabel { right: 25px; } .chip { width: 48px; height: 48px; right: 10px; top: 15px; } .dice { width: 60px; height: 60px; font-size: 40px; left: 35px; } .note { right: 15px; } .steps { grid-template-columns: 1fr; gap: 12px; } .step { display: grid; grid-template-columns: 70px 1fr; column-gap: 12px; } .stepTop { grid-row: span 2; margin-bottom: 0; gap: 12px; } .step h3 { font-size: 18px; } .footer { flex-direction: column; gap: 10px; } .actions { max-width: none; } }
-@media (prefers-reduced-motion: reduce) { .home *, .home *::before { animation: none !important; transition: none !important; } .step:hover { transform: none; } }
-@media (max-width: 380px) {
-  .title { font-size: 44px; }
-  .tableScene { width: 360px; max-width: none; margin-left: calc((100% - 360px) / 2); transform: scale(.78); transform-origin: top center; margin-bottom: -80px; }
+/* มือถือ: เหลือเฉพาะหัวข้อกับปุ่มที่ใช้จริง ให้จบในราวหนึ่งจอ */
+@media (max-width: 700px) {
+  .home { display: flex; flex-direction: column; }
+  .header, .main, .footer { width: calc(100% - 36px); }
+  .header { padding-block: 18px; }
+  .brandTag, .eyebrow, .hint, .tableScene, .howTo, .tagline { display: none; }
+  .hero { grid-template-columns: minmax(0, 1fr); padding-block: 28px; }
+  .title { font-size: 52px; margin-block: 0 20px; }
+  .description { font-size: 15px; }
+  .actions { max-width: none; }
+  .footer { flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: auto; padding-block: 8px calc(12px + env(safe-area-inset-bottom, 0px)); }
 }
+@media (prefers-reduced-motion: reduce) { .home *, .home *::before { animation: none !important; transition: none !important; } .step:hover { transform: none; } }
+@media (max-width: 380px) { .title { font-size: 44px; } }

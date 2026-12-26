@@ -56,27 +56,32 @@
 .details > div { display: flex; justify-content: space-between; gap: 8px; }
 .details dt { color: rgb(var(--color-fg-muted)); }
 .details dd { font-weight: 700; }
-.dockStatus { display: none; }
+.dockStatus, .tagTime { display: none; }
 .actionHint { color: rgb(var(--color-fg-muted)); font-size: 10px; line-height: 1.7; margin-top: 12px; }
 .settings { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; padding: 12px; margin-top: 14px; background: rgb(var(--color-surface-muted)); border-radius: 10px; }
 .footer { margin-top: 32px; text-align: center; font-size: 12px; color: rgb(var(--color-fg-muted)); }
 @keyframes appear { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes ticket { from { opacity: 0; transform: translateY(15px) rotate(-3deg); } to { opacity: 1; transform: rotate(2deg); } }
 @media (max-width: 700px) {
-  .hero { grid-template-columns: 1fr; gap: 22px; }
-  .hero h1 { font-size: 32px; }
+  /* ตัดส่วนที่ซ้ำกับแถบล่าง ป้ายจำนวนคน และการ์ดรหัส */
+  .breadcrumb, .eyebrow, .heroCopy > p, .panelHint, .emptySeat, .footer { display: none; }
+  .tagTime { display: inline; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 18px; margin-bottom: 20px; }
+  .hero h1 { font-size: 28px; margin-block: 0 10px; }
+  .gameTag { margin: 0 8px 0 0; }
+  .copyStatus { position: absolute; width: 1px; height: 1px; min-height: 0; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
   .hero h1 > span { display: inline; margin-left: 8px; }
-  .heroCopy > p { max-width: none; }
   .invite { width: 100%; max-width: 360px; margin-inline: auto; transform: none; animation-name: appear; }
   .content { grid-template-columns: 1fr; gap: 20px; }
-  .playersPanel, .readyPanel { padding: 18px; }
-  .breadcrumb { font-size: 11px; gap: 10px; }
+  .playersPanel { padding: 18px; }
+  .panelHeader { margin-bottom: 14px; }
+  .panelHeader h2 { margin-top: 0; }
+  /* เหลือแค่แถบปุ่มที่ตรึงไว้ล่างจอ */
+  .readyPanel { display: contents; }
+  .readyPanel > :not(.actionDock) { display: none; }
   .player { gap: 8px; padding: 10px; }
   .playerInfo { min-width: 70px; }
-  .readyPanel { text-align: left; }
-  .readyIcon { float: right; margin: 0 0 12px 10px; }
-  .readyCount { justify-content: flex-start; }
-  .page { padding-bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
+  .page { padding-bottom: calc(150px + env(safe-area-inset-bottom, 0px)); }
   .actionDock {
     position: fixed;
     inset: auto 0 0;
@@ -88,7 +93,7 @@
   }
   .dockStatus { display: grid; gap: 2px; margin-bottom: 8px; font-size: 11px; line-height: 1.5; }
   .dockStatus strong { font-size: 12px; }
-  .dockStatus > span { color: rgb(var(--color-fg-muted)); }
+  .dockStatus > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; color: rgb(var(--color-fg-muted)); }
   .actionDock .actionHint { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {

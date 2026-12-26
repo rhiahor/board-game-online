@@ -68,7 +68,7 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
           <span className={styles.eyebrow}><span /> THE GANG’S GETTING TOGETHER</span>
           <h1 id="lobby-title">โต๊ะนี้<span>รอเพื่อนอยู่</span></h1>
           <p>แชร์รหัส ชวนเพื่อนเข้ามา แล้วเตรียมสนุกไปด้วยกัน</p>
-          <span className={styles.gameTag}><FaGamepad aria-hidden />{selectedGame?.name || room.gameType || "เกม"}</span>
+          <span className={styles.gameTag}><FaGamepad aria-hidden />{selectedGame?.name || room.gameType || "เกม"}{room.timeLimit != null && <span className={styles.tagTime}>· {room.timeLimit} นาที</span>}</span>
           {room.gameId === ITO_GAME_ID && <>
             <Button className="mt-2" variant="outline" onClick={() => setRules(true)}>ดูวิธีเล่นและตัวอย่าง</Button>
             <RulesModal isOpen={rules} gameName={selectedGame?.name || "Ito"} onClose={() => setRules(false)} />
@@ -136,9 +136,9 @@ export default function LobbyView({ room, players, selectedGame, playerId, isHos
             <div><dt>หน้าที่ของคุณ</dt><dd>{isHost ? "หัวห้อง" : "ผู้เล่น"}</dd></div>
           </dl>
           <div className={styles.actionDock}>
-            <p className={styles.dockStatus}>
+            <p className={styles.dockStatus} role="status">
               <strong>{readyCount}/{players.length} คนพร้อม</strong>
-              <span>{isHost ? "เช็กความพร้อมของทุกคน" : playerHint}</span>
+              <span>{isHost || isReady ? waitingMessage : playerHint}</span>
             </p>
             {isHost ? (
               <Button size="lg" fullWidth onClick={onStart} disabled={!canStartGame || busy} loading={busy}>

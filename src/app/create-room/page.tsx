@@ -214,7 +214,7 @@ export default function CreateRoomPage() {
       </form>
 
       {/* Info Box */}
-      <Alert tone="info" className="mt-6 md:mt-8">
+      <Alert tone="info" className="mt-6 max-[700px]:hidden md:mt-8">
         <span className="font-semibold">เคล็ดลับ: </span>
         หลังจากสร้างห้องแล้ว คุณจะได้รับรหัสห้อง 6 หลักเพื่อแชร์ให้เพื่อนๆ
         เข้าร่วม

@@ -7,9 +7,9 @@
 
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { LuClock } from "react-icons/lu";
-import { Card, Hearts } from "@/components/ui";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { LuClock, LuEye, LuEyeOff } from "react-icons/lu";
+import { Card, Hearts, IconButton } from "@/components/ui";
 import { cn } from "@/lib/utils/cn";
 
 interface GameHeaderProps {
@@ -31,6 +31,9 @@ interface GameHeaderProps {
   timeLeft?: number;
   phaseEndTime?: Date | null;
   myNumbers: { number: number; isRevealed: boolean }[];
+  numbersHidden: boolean;
+  /** ไม่ส่งมา = ช่วงนี้ซ่อนเลขไม่ได้ */
+  onToggleNumbers?: () => void;
 }
 
 const STEPS = [
@@ -53,6 +56,8 @@ export default function GameHeader({
   timeLeft,
   phaseEndTime,
   myNumbers,
+  numbersHidden,
+  onToggleNumbers,
 }: GameHeaderProps) {
   const fullRef = useRef<HTMLDivElement>(null);
   const [showCompact, setShowCompact] = useState(false);
@@ -88,7 +93,7 @@ export default function GameHeader({
   const roundText = `รอบ ${currentLevel}/${totalLevels} · เปิดแล้ว ${revealedCount}/${totalRounds} เลข`;
 
   // แถว หัวใจ · เลขของคุณ · เวลา (ใช้ทั้งการ์ดเต็มและแถบย่อ)
-  const statsRow = (
+  const renderStats = (toggle?: ReactNode) => (
     <>
       <Hearts total={3} remaining={currentHearts} size="md" className="shrink-0" />
 
@@ -116,6 +121,7 @@ export default function GameHeader({
             </div>
           </>
         )}
+        {toggle}
       </div>
 
       {showTimer && (
@@ -148,7 +154,19 @@ export default function GameHeader({
             </h2>
           </div>
 
-          <div className="flex items-center gap-2 px-3 py-2 md:gap-4 md:px-4">{statsRow}</div>
+          <div className="flex items-center gap-2 px-3 py-2 md:gap-4 md:px-4">
+            {renderStats(onToggleNumbers && (
+              // จอกว้างใช้ปุ่มข้อความใต้การ์ดแทน (ItoGame)
+              <IconButton
+                variant="ghost"
+                className="-my-1 min-[701px]:hidden"
+                aria-pressed={numbersHidden}
+                label={numbersHidden ? "แสดงเลขลับ" : "ซ่อนเลขลับ"}
+                icon={numbersHidden ? <LuEyeOff aria-hidden /> : <LuEye aria-hidden />}
+                onClick={onToggleNumbers}
+              />
+            ))}
+          </div>
 
           {/* ขั้นตอนของรอบ: ให้รู้ว่าตอนนี้ต้องทำอะไร */}
           {stepIndex >= 0 && (
@@ -194,7 +212,7 @@ export default function GameHeader({
           </div>
         </div>
         <div className="mx-auto flex max-w-5xl items-center gap-2 px-4 py-1.5 md:gap-4 md:px-8">
-          {statsRow}
+          {renderStats()}
         </div>
       </div>
     </>

@@ -79,13 +79,9 @@
   .header { padding-block: 18px; }
   .brand { font-size: 0; gap: 0; }
   .back { font-size: 13px; }
-  .main { grid-template-columns: 1fr; gap: 24px; padding-block: 28px; }
-  .headline { font-size: 32px; margin-block: 12px; }
-  .headline br { display: none; }
-  .headline > span { display: inline-block; margin-left: 8px; text-decoration-thickness: 4px; text-underline-offset: 6px; }
-  .description { max-width: none; margin-top: 16px; font-size: 14px; }
-  .scene { display: none; }
-  .journey { justify-content: flex-start; gap: 16px; margin-top: 20px; }
+  .main { grid-template-columns: minmax(0, 1fr); padding-block: 20px 28px; }
+  /* การ์ดฟอร์มมีหัวข้อของตัวเองแล้ว */
+  .intro, .footer { display: none; }
   .formBody { padding: 22px 20px; }
   .panelHeading { padding-inline: 20px; }
 }

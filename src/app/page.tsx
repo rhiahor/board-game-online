@@ -75,7 +75,7 @@ export default function Home() {
           <ol className={styles.steps}>{steps.map(({ number, title, detail, icon: Icon }) => <li key={number} className={styles.step}><div className={styles.stepTop}><span className={styles.stepNumber}>{number}</span><Icon aria-hidden /></div><h3>{title}</h3><p>{detail}</p></li>)}</ol>
         </section>
       </main>
-      <footer className={styles.footer}><AgeModal /><span>เวลาของเพื่อน เริ่มที่โต๊ะนี้</span><Button variant="ghost" size="sm" icon={<FaComments aria-hidden />} onClick={() => setShowFeedbackModal(true)}>แจ้งปัญหา / เพิ่มโจทย์</Button></footer>
+      <footer className={styles.footer}><AgeModal /><span className={styles.tagline}>เวลาของเพื่อน เริ่มที่โต๊ะนี้</span><Button variant="ghost" size="sm" icon={<FaComments aria-hidden />} onClick={() => setShowFeedbackModal(true)}>แจ้งปัญหา / เพิ่มโจทย์</Button></footer>
       {showFeedbackModal && <FeedbackModal isOpen onClose={() => setShowFeedbackModal(false)} />}
     </div>
   );

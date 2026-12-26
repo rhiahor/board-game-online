@@ -420,10 +420,12 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
         myNumbers={hidden ? [] : [...answersWithIndex]
           .sort((a, b) => a.answerIndex - b.answerIndex)
           .map((a) => ({ number: a.number, isRevealed: a.isRevealed }))}
+        numbersHidden={hidden}
+        onToggleNumbers={phase === "writing" || phase === "voting" ? () => setHidden(!hidden) : undefined}
       />
 
       {(phase === "writing" || phase === "voting") && (
-        <div className="mb-3 flex justify-end">
+        <div className="mb-3 flex justify-end max-[700px]:hidden">
           <Button variant="outline" aria-pressed={hidden} onClick={() => setHidden(!hidden)}>
             {hidden ? "แสดงเลขลับ" : "ซ่อนเลขลับ"}
           </Button>
