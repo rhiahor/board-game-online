@@ -16,6 +16,7 @@ import HostControls from "@/components/rooms/HostControls";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { usePlayers } from "@/lib/hooks/usePlayers";
 import { useGames } from "@/lib/hooks/useGames";
+import { useLeaveAbandoned } from "@/lib/hooks/useLeaveAbandoned";
 import ItoGame from "@/components/games/ItoGame";
 import {
   Alert,
@@ -99,6 +100,8 @@ export default function GamePage({ params }: GamePageProps) {
       }
     }
   }, [confirmed, playerId, players, playersLoading, roomId, router]);
+
+  useLeaveAbandoned(roomId, playerId, players);
 
   // Get selected game details
   const selectedGame = games.find((g) => g.id === room?.gameId);

@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { FaArrowRight, FaComments, FaDiceFive, FaGamepad, FaPeopleGroup, FaPlus, FaStar } from "react-icons/fa6";
-import HomeEntry from "@/components/rooms/HomeEntry";
+import { FaComments, FaDiceFive, FaGamepad, FaPeopleGroup, FaPlus, FaStar } from "react-icons/fa6";
+import { LuChevronDown } from "react-icons/lu";
+import { JoinByCode, ResumeRoom } from "@/components/rooms/HomeEntry";
 import AgeModal from "@/components/AgeModal";
 import dynamic from "next/dynamic";
-import { Button, buttonClasses } from "@/components/ui";
+import { Button } from "@/components/ui";
 import { SettingsButton } from "@/components/mobile/MobileTools";
 import { cn } from "@/lib/utils/cn";
 import styles from "./home.module.css";
@@ -40,11 +41,14 @@ export default function Home() {
             <h1 id="home-title" className={styles.title}>รวมแก๊ง<br />แล้ว<span className={styles.highlight}>เริ่มเกม!</span></h1>
             <p className={styles.description}>เปลี่ยนเวลาว่างให้เป็นเวลาของเพื่อน<br className="hidden md:block" /> เล่นบอร์ดเกมออนไลน์ หัวเราะไปด้วยกันได้ทุกที่</p>
             <div className={styles.actions}>
-              <Link href="/create-room" className={cn(buttonClasses({ size: "lg" }), styles.action)}><FaPlus aria-hidden />สร้างห้องเกม<FaArrowRight className={styles.arrow} aria-hidden /></Link>
-              <Button variant="outline" aria-expanded={showGames} onClick={() => setShowGames(!showGames)}>เกมที่เล่นได้</Button>
+              <ResumeRoom />
+              <Button href="/create-room" size="lg" fullWidth icon={<FaPlus aria-hidden />}>สร้างห้องเกม</Button>
+              <JoinByCode />
+              <Button variant="ghost" fullWidth aria-expanded={showGames} onClick={() => setShowGames(!showGames)}>
+                เกมที่เล่นได้<LuChevronDown aria-hidden className={cn("transition-transform duration-fast", showGames && "rotate-180")} />
+              </Button>
+              {showGames && <GameList />}
             </div>
-            {showGames && <GameList />}
-            <HomeEntry />
             <p className={styles.hint}><span className={styles.tinyDice}><FaDiceFive aria-hidden /></span> คนละจอ แต่ความสนุกโต๊ะเดียวกัน</p>
           </div>
 

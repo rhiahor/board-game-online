@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useRoom } from "@/lib/hooks/useRoom";
 import { usePlayers } from "@/lib/hooks/usePlayers";
 import { useGames } from "@/lib/hooks/useGames";
+import { useLeaveAbandoned } from "@/lib/hooks/useLeaveAbandoned";
 import { Alert, Button, Card, Heading, PageShell, Spinner } from "@/components/ui";
 import LobbyView from "@/components/lobby/LobbyView";
 import { removeMember } from "@/lib/firebase/roomActions";
@@ -35,6 +36,7 @@ export default function LobbyPage({ params }: LobbyPageProps) {
     error: playersError,
   } = usePlayers(roomId, playerId);
   const { games } = useGames();
+  useLeaveAbandoned(roomId, playerId, players);
 
   const [copied, setCopied] = useState(false);
   const [actionLoading, setActionLoading] = useState(false);

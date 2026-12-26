@@ -287,23 +287,15 @@ export default function ItoGame({ sessionId, playerId, finishActions, presence }
     return () => clearTimeout(timer);
   }, [voteCount, gameState, playerAnswers, revealing, handleRevealVotes, votesLoading]);
 
-  // Auto-reveal when voting timer expires
+  // Auto-reveal when the voting deadline passes. Scheduled from the deadline
+  // itself so a client that opens the game after time ran out still moves on.
   useEffect(() => {
-    if (!gameState || revealing) return;
-
-    // Guard: Prevent auto-reveal within 2 seconds of mount
-    const timeSinceMount = Date.now() - mountTimeRef.current;
-    if (timeSinceMount < 2000) return;
-
-    // Trigger reveal when time is up
-    if (
-      timeLeft === 0 &&
-      gameState.phase === "voting" &&
-      playerAnswers.length > 0
-    ) {
-      handleRevealVotes();
-    }
-  }, [timeLeft, gameState, revealing, playerAnswers, handleRevealVotes]);
+    if (phase !== "voting" || phaseEndTimeMs === undefined || revealing || votesLoading || playerAnswers.length === 0) return;
+    const now = Date.now();
+    const wait = Math.max(0, phaseEndTimeMs - now, 2000 - (now - mountTimeRef.current));
+    const timer = setTimeout(handleRevealVotes, wait);
+    return () => clearTimeout(timer);
+  }, [phase, phaseEndTimeMs, revealing, votesLoading, playerAnswers, handleRevealVotes]);
 
   // Count remaining time (เฉพาะ Voting Phase เท่านั้น)
   // Layout effect: set the time before paint so the clock never flashes 0:00.

@@ -9,6 +9,16 @@ test('brief reloads stay online, reconnecting precedes offline', () => {
   assert.deepEqual([0, 14999, 15000, 29999, 30000].map(presence.presenceAt),
     ['online', 'online', 'reconnecting', 'reconnecting', 'offline']);
   assert.equal(presence.presenceLabel({ isOnline: false, absentMs: 125999 }), 'ออฟไลน์ · 02:05');
+  assert.equal(presence.presenceLabel({ isOnline: false, absentMs: 2 * 3600_000 }), 'ออฟไลน์ · 2 ชั่วโมง');
+  assert.equal(presence.presenceLabel({ isOnline: false, absentMs: 2533.5 * 60_000 }), 'ออฟไลน์ · 1 วัน');
+});
+
+test('a room is abandoned only when every other player is long gone', () => {
+  const gone = { id: 'b', absentMs: presence.ABANDONED_AFTER_MS };
+  const me = { id: 'a', absentMs: 0 };
+  assert.equal(presence.isAbandoned([me, gone], 'a'), true);
+  assert.equal(presence.isAbandoned([me, gone, { id: 'c', absentMs: gone.absentMs - 1 }], 'a'), false);
+  assert.equal(presence.isAbandoned([me], 'a'), false);
 });
 
 test('announce each transition once and combine departure with succession', () => {
